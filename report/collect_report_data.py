@@ -153,7 +153,7 @@ def capture_live_ui_and_benchmark(port: int = 8011) -> dict:
             context = browser.new_context(viewport={"width": 1440, "height": 900}, device_scale_factor=2)
             page = context.new_page()
 
-            page.goto(base_url, wait_until="networkidle")
+            page.goto(base_url, wait_until="load", timeout=30000)
 
             # --------------------------------------------------------
             # TAB 1: LEARN (Dijkstra completed trace + Bellman-Ford)
