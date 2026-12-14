@@ -148,19 +148,19 @@ table.tpl-table thead {
 table.tpl-list-table {
   width: 100%;
   border-collapse: collapse;
-  margin: 12pt 0;
-  font-size: 11.5pt;
-  line-height: 1.45;
+  margin: 8pt 0;
+  font-size: 10.6pt;
+  line-height: 1.28;
 }
 table.tpl-list-table th {
   background: #D9D9D9;
   font-weight: 700;
-  padding: 4pt 6pt;
+  padding: 3.5pt 6pt;
   border: none;
   text-align: left;
 }
 table.tpl-list-table td {
-  padding: 4pt 6pt;
+  padding: 2.5pt 6pt;
   border: none;
   vertical-align: top;
 }
@@ -185,6 +185,10 @@ table.tpl-list-table th.col-id, table.tpl-list-table td.col-id {
 .toc-row.toc-bold {
   font-weight: 700;
   margin-top: 5pt;
+}
+.toc-row.toc-chap-num {
+  page-break-after: avoid;
+  break-after: avoid;
 }
 .toc-row.toc-sub {
   padding-left: 14pt;
@@ -291,6 +295,10 @@ code {
   background: #F1F5F9;
   padding: 0.5pt 2.5pt;
   border-radius: 2pt;
+}
+.keep-together {
+  page-break-inside: avoid;
+  break-inside: avoid;
 }
 .marker-anchor {
   display: block;
