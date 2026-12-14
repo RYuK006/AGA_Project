@@ -1,7 +1,9 @@
 """HTML chapter builders for the formal A4 PDF academic project report."""
 
+import base64
 import html
-from typing import Any, Callable, Dict, List
+import os
+from typing import Any, Dict
 
 from report.diagrams import (
     svg_dispatch_architecture,
@@ -9,6 +11,13 @@ from report.diagrams import (
     svg_negative_scenarios,
     svg_toy_graph,
 )
+
+
+def img_to_data_uri(path: str) -> str:
+    """Encode PNG asset as base64 data URI for self-contained HTML-to-PDF rendering."""
+    with open(path, "rb") as f:
+        b64 = base64.b64encode(f.read()).decode("ascii")
+    return f"data:image/png;base64,{b64}"
 
 
 def build_cover_and_toc(bench: Dict[str, Any], lambda_data: Dict[str, Any]) -> str:
@@ -698,7 +707,7 @@ def build_ch7_verification_benchmarks(assets_dir: str, pytest_txt: str, bench: D
 
 <h2>7.1 Automated Pytest Suite Verification (<code>tests/test_algorithms.py</code>)</h2>
 <p>
-  All six course-mandated validation tests were executed freshly using <code>.\.venv\Scripts\pytest.exe -v</code> and
+  All six course-mandated validation tests were executed freshly using <code>.\\.venv\\Scripts\\pytest.exe -v</code> and
   passed with zero skipped or relaxed assertions:
 </p>
 <table class="data-table">
