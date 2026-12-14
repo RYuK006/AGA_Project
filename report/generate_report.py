@@ -57,7 +57,7 @@ def load_text(name: str) -> str:
 REPORT_CSS = """
 @page {
   size: A4;
-  margin: 22mm 17mm 20mm 17mm;
+  margin: 19mm 15mm 18mm 15mm;
 }
 
 * {
@@ -66,8 +66,8 @@ REPORT_CSS = """
 
 body {
   font-family: 'Segoe UI', 'Inter', Arial, sans-serif;
-  font-size: 10.2pt;
-  line-height: 1.52;
+  font-size: 9.6pt;
+  line-height: 1.45;
   color: #0F172A;
   margin: 0;
   padding: 0;
@@ -76,15 +76,15 @@ body {
 /* Cover Page */
 .cover-page {
   page-break-after: always;
-  min-height: 244mm;
-  max-height: 250mm;
+  min-height: 248mm;
+  max-height: 256mm;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   border: 2px solid #CBD5E1;
   border-top: 8px solid #1D4ED8;
   border-radius: 6px;
-  padding: 20mm 16mm;
+  padding: 16mm 14mm;
   background: linear-gradient(180deg, #F8FAFC 0%, #FFFFFF 35%);
 }
 
@@ -154,21 +154,29 @@ body {
 
 .cover-footer {
   border-top: 1.5px solid #E2E8F0;
-  padding-top: 12px;
+  padding-top: 10px;
   display: flex;
   justify-content: space-between;
-  font-size: 9.5pt;
+  gap: 10px;
+  font-size: 8.8pt;
   color: #334155;
+}
+
+.cover-footer div {
+  white-space: nowrap;
 }
 
 /* Headings */
 h1.chapter-title {
-  font-size: 16pt;
+  font-size: 15pt;
   font-weight: 800;
   color: #0F172A;
   border-bottom: 2.5px solid #1D4ED8;
-  padding-bottom: 5px;
-  margin: 22px 0 12px 0;
+  padding-bottom: 4px;
+  margin: 16px 0 9px 0;
+  break-inside: avoid;
+  page-break-inside: avoid;
+  break-after: avoid;
   page-break-after: avoid;
 }
 
@@ -220,9 +228,17 @@ li {
 table.data-table {
   width: 100%;
   border-collapse: collapse;
-  margin: 10px 0 14px 0;
-  font-size: 8.8pt;
+  margin: 7px 0 11px 0;
+  font-size: 8.5pt;
+}
+
+table.data-table thead {
+  display: table-header-group;
+}
+
+table.data-table tr {
   break-inside: avoid;
+  page-break-inside: avoid;
 }
 
 table.data-table th, table.data-table td {
@@ -321,15 +337,34 @@ pre.code-block {
 
 /* Figures & Screenshots */
 .figure-block {
-  margin: 12px 0 14px 0;
+  margin: 9px 0 11px 0;
   text-align: center;
   break-inside: avoid;
+  page-break-inside: avoid;
 }
 
 .figure-block img {
   max-width: 100%;
   border: 1px solid #CBD5E1;
   border-radius: 5px;
+}
+
+.figure-block img.ui-shot {
+  max-height: 92mm;
+  width: auto;
+  max-width: 100%;
+}
+
+.figure-block img.plot-img {
+  max-height: 68mm;
+  width: auto;
+  max-width: 100%;
+}
+
+.figure-block svg {
+  max-height: 60mm;
+  width: 100%;
+  height: auto;
 }
 
 .figure-caption {
@@ -463,7 +498,7 @@ def compile_pdf():
 
     header_tpl = (
         '<div style="width:100%;font-family:Segoe UI,Arial,sans-serif;font-size:7.5pt;'
-        'color:#64748B;padding:0 17mm;display:flex;justify-content:space-between;'
+        'color:#64748B;padding:0 15mm;display:flex;justify-content:space-between;'
         'border-bottom:0.5pt solid #E2E8F0;padding-bottom:3px;">'
         '<span>Emergency Ambulance Routing System</span>'
         '<span>KTU B.Tech S5 • Advanced Graph Algorithms</span>'
@@ -471,7 +506,7 @@ def compile_pdf():
     )
     footer_tpl = (
         '<div style="width:100%;font-family:Segoe UI,Arial,sans-serif;font-size:7.5pt;'
-        'color:#64748B;padding:0 17mm;display:flex;justify-content:space-between;'
+        'color:#64748B;padding:0 15mm;display:flex;justify-content:space-between;'
         'border-top:0.5pt solid #E2E8F0;padding-top:3px;">'
         '<span>Dr. Remya R • PRC24CA001, 020, 039, 049, 055</span>'
         '<span>Page <span class="pageNumber"></span> of <span class="totalPages"></span></span>'
@@ -491,7 +526,7 @@ def compile_pdf():
             display_header_footer=True,
             header_template=header_tpl,
             footer_template=footer_tpl,
-            margin={"top": "22mm", "bottom": "20mm", "left": "17mm", "right": "17mm"},
+            margin={"top": "19mm", "bottom": "18mm", "left": "15mm", "right": "15mm"},
         )
         browser.close()
     print(f"[SUCCESS] Generated A4 PDF: {OUTPUT_PDF}")
