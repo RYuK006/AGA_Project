@@ -8,6 +8,7 @@ Provides REST APIs for:
 4. Tab 4: Negative Weights - Dijkstra failure vs Bellman-Ford success, negative cycle detection
 """
 
+import math
 import os
 from typing import Optional, Dict, Any, List
 from fastapi import FastAPI, Query, Body, HTTPException
@@ -37,6 +38,21 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+def sanitize_json(obj: Any) -> Any:
+    """Recursively replace non-JSON-compliant float('inf') / NaN values."""
+    if isinstance(obj, float):
+        if math.isinf(obj):
+            return "-inf" if obj < 0 else "inf"
+        if math.isnan(obj):
+            return None
+        return obj
+    if isinstance(obj, dict):
+        return {k: sanitize_json(v) for k, v in obj.items()}
+    if isinstance(obj, list):
+        return [sanitize_json(v) for v in obj]
+    return obj
+
 
 # Global in-memory city graph instance
 city_graph, city_source_info = get_city_graph(force_synthetic=False, seed=42)
@@ -96,7 +112,7 @@ def run_toy_algorithm(req: RunToyRequest):
     else:
         raise HTTPException(status_code=400, detail=f"Unknown algorithm: {req.algorithm}")
 
-    return {
+    return sanitize_json({
         "algorithm": algo,
         "path": res.path,
         "cost": res.cost,
@@ -106,7 +122,7 @@ def run_toy_algorithm(req: RunToyRequest):
         "events": res.events,
         "distances": res.distances,
         "has_negative_cycle": res.has_negative_cycle
-    }
+    })
 
 
 # -------------------------------------------------------------
@@ -321,7 +337,7 @@ def run_negative_test(req: RunNegativeRequest):
     else:
         raise HTTPException(status_code=400, detail="Algorithm must be 'dijkstra' or 'bellman_ford'.")
 
-    return {
+    return sanitize_json({
         "graph_type": req.graph_type,
         "algorithm": algo,
         "path": res.path,
@@ -332,4 +348,4 @@ def run_negative_test(req: RunNegativeRequest):
         "events": res.events,
         "distances": res.distances,
         "has_negative_cycle": res.has_negative_cycle
-    }
+    })
