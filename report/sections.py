@@ -75,7 +75,7 @@ def build_cover_and_toc(bench: Dict[str, Any], lambda_data: Dict[str, Any]) -> s
   <div class="cover-footer">
     <div><strong>Presentation Date:</strong> 31-10-2026</div>
     <div><strong>Repository:</strong> github.com/RYuK006/AGA_Project</div>
-    <div><strong>Paper Format:</strong> ISO A4 Technical Report</div>
+    <div><strong>Paper Format:</strong> ISO A4</div>
   </div>
 </section>
 
@@ -523,7 +523,7 @@ def build_ch4_dispatch(lambda_data: Dict[str, Any]) -> str:
   In <code>frontend/index.html</code>, the interactive slider exposes <code>λ ∈ [0.0, 4.0]</code> (step <code>0.2</code>, default <code>1.0</code>).
 </p>
 
-<h3>Table 4.1: Measured Hospital Diversion Across λ at Demo Incident (8.5015, 76.9520 → Node #136)</h3>
+<h3>Table 4.1: Measured Hospital Diversion Across λ at Demo Incident (8.5015, 76.9520 → Node #{trauma_rows[0]['incident_node']})</h3>
 <table class="data-table">
   <thead>
     <tr>
