@@ -10,10 +10,11 @@ Produces HTML pages matching the visual layout of `PBCST304 PROJECT REPORT TEMPL
 - Pages viii+: List of Figures, List of Tables, List of Abbreviations
 """
 
-import base64
 import html
 import os
 from typing import Dict, List, Tuple
+
+from report.template_helpers import file_to_data_uri
 
 
 TEAM_MEMBERS: List[Tuple[str, str]] = [
@@ -56,11 +57,8 @@ ABBREVIATIONS: List[Tuple[str, str]] = [
 
 
 def load_template_asset_uri(tpl_assets_dir: str, filename: str) -> str:
-    """Encode an extracted template JPEG asset as a base64 data URI."""
-    path = os.path.join(tpl_assets_dir, filename)
-    with open(path, "rb") as f:
-        b64 = base64.b64encode(f.read()).decode("ascii")
-    return f"data:image/jpeg;base64,{b64}"
+    """Return base64 data URI for an extracted template asset."""
+    return file_to_data_uri(os.path.join(tpl_assets_dir, filename))
 
 
 COMMON_TEMPLATE_CSS = """
