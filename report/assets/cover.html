@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<style>
+@page {
+  size: A4 portrait;
+  margin: 0;
+}
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 210mm;
+  height: 297mm;
+  background: #0070C0;
+  color: #000000;
+  font-family: "Times New Roman", Times, serif;
+}
+.cover-sheet {
+  width: 210mm;
+  height: 297mm;
+  padding: 23mm 16mm 14mm 16mm;
+  box-sizing: border-box;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.c-title {
+  font-size: 15pt;
+  font-weight: 700;
+  letter-spacing: 0.3pt;
+  margin-bottom: 14mm;
+  text-transform: uppercase;
+}
+.c-report {
+  font-size: 12.5pt;
+  font-weight: 700;
+  margin-bottom: 2.5mm;
+}
+.c-submitted {
+  font-size: 11.5pt;
+  margin-bottom: 6mm;
+}
+table.c-roster {
+  margin: 0 auto 10mm auto;
+  border-collapse: collapse;
+  font-size: 12pt;
+  font-weight: 700;
+}
+table.c-roster td {
+  padding: 1.4mm 3mm;
+}
+td.s-name {
+  text-align: left;
+  min-width: 54mm;
+}
+td.s-dash {
+  text-align: center;
+  width: 10mm;
+}
+td.s-reg {
+  text-align: left;
+  min-width: 30mm;
+}
+.c-guided {
+  font-size: 12pt;
+  margin-bottom: 3.5mm;
+}
+.c-guide-name {
+  font-size: 12.5pt;
+  font-weight: 700;
+  margin-bottom: 10mm;
+}
+.c-to {
+  font-size: 12pt;
+  margin-bottom: 7mm;
+}
+.c-italic {
+  font-style: italic;
+  font-size: 12pt;
+  line-height: 1.65;
+}
+.c-course {
+  font-size: 12pt;
+  font-weight: 700;
+  line-height: 1.65;
+}
+.c-logo-box {
+  margin: 5mm auto 5mm auto;
+  background: #FFFFFF;
+  padding: 1mm;
+  display: inline-block;
+}
+.c-logo-box img {
+  width: 45mm;
+  height: auto;
+  display: block;
+}
+.c-dept {
+  font-size: 11pt;
+  margin-top: 2mm;
+  margin-bottom: 2mm;
+  text-transform: uppercase;
+}
+.c-college {
+  font-size: 14pt;
+  font-weight: 700;
+  margin-bottom: 4.5mm;
+  text-transform: uppercase;
+}
+.c-date {
+  font-size: 14pt;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+</style>
+</head>
+<body>
+  <div class="cover-sheet">
+    <div class="c-title">EMERGENCY AMBULANCE ROUTING SYSTEM</div>
+
+    <div class="c-report">PROJECT REPORT</div>
+    <div class="c-submitted">SUBMITTED BY</div>
+
+    <table class="c-roster">
+      <tr><td class="s-name">Aaron Alex Mathew</td><td class="s-dash">-</td><td class="s-reg">PRC24CA001</td></tr>
+<tr><td class="s-name">Anna Alice John</td><td class="s-dash">-</td><td class="s-reg">PRC24CA020</td></tr>
+<tr><td class="s-name">Keril Elizabeth Biju</td><td class="s-dash">-</td><td class="s-reg">PRC24CA039</td></tr>
+<tr><td class="s-name">Saniya M Philip</td><td class="s-dash">-</td><td class="s-reg">PRC24CA049</td></tr>
+<tr><td class="s-name">Subnamol B</td><td class="s-dash">-</td><td class="s-reg">PRC24CA055</td></tr>
+    </table>
+
+    <div class="c-guided">Guided by</div>
+    <div class="c-guide-name">Dr. Remya R</div>
+
+    <div class="c-to">To</div>
+
+    <div class="c-italic">APJ Abdul Kalam Technological University</div>
+    <div class="c-italic">in partial fulfillment of the requirements for the course</div>
+    <div class="c-course">PBCAT504 &ndash; ADVANCED GRAPH ALGORITHM</div>
+    <div class="c-italic">in</div>
+    <div class="c-italic">Computer Science and Engineering (Artificial Intelligence)</div>
+
+    <div class="c-logo-box">
+      <img src="data:image/jpeg;base64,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" alt="Providence College of Engineering Logo" />
+    </div>
+
+    <div class="c-dept">DEPARTMENT OF COMPUTER SCIENCE AND ENGINEERING (ARTIFICIAL INTELLIGENCE)</div>
+    <div class="c-college">PROVIDENCE COLLEGE OF ENGINEERING, CHENGANNUR</div>
+    <div class="c-date">OCTOBER 2026</div>
+  </div>
+</body>
+</html>
