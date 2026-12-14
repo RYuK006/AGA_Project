@@ -200,9 +200,9 @@ def capture_live_ui_and_benchmark(port: int = 8011) -> dict:
             page.wait_for_timeout(1600)  # Let Leaflet polyline + animated frontier complete
             page.screenshot(path=os.path.join(ASSETS_DIR, "tab2_dispatch_lambda1.png"))
 
-            print("[INFO] Capturing Tab 2 (City Dispatch lambda=4.0, cardiac)...")
-            with page.expect_response("**/api/dispatch") as resp_info2:
-                page.select_option("#dispatch-specialty", "cardiac")
+            print("[INFO] Capturing Tab 2 (City Dispatch lambda=4.0, neurology diversion)...")
+            with page.expect_response("**/api/dispatch"):
+                page.select_option("#dispatch-specialty", "neurology")
             page.wait_for_timeout(600)
             with page.expect_response("**/api/dispatch") as resp_info3:
                 page.evaluate("""
@@ -212,7 +212,7 @@ def capture_live_ui_and_benchmark(port: int = 8011) -> dict:
                         slider.dispatchEvent(new Event('input', { bubbles: true }));
                     }
                 """)
-            dispatch_snapshots["cardiac_lambda_4"] = resp_info3.value.json()
+            dispatch_snapshots["neurology_lambda_4"] = resp_info3.value.json()
             page.wait_for_timeout(1600)
             page.screenshot(path=os.path.join(ASSETS_DIR, "tab2_dispatch_lambda4.png"))
 
@@ -365,29 +365,32 @@ def generate_analytical_figures(bench_data: dict, lambda_data: dict):
     fig.savefig(os.path.join(ASSETS_DIR, "fig_benchmark_runtime.png"), dpi=300)
     plt.close(fig)
 
-    # Figure 3: Lambda Sensitivity Curve (Cardiac scenario at demo incident)
-    cardiac_rows = lambda_data["sweep_by_specialty"]["cardiac"]
-    lambdas = [r["lambda"] for r in cardiac_rows]
-    # Track top 4 hospitals across lambdas
-    hospital_names = {}
-    series = {}
-    for row in cardiac_rows:
-        for h in row["all_hospitals"]:
-            hid = h["hospital_id"]
-            hospital_names[hid] = f"{h['name']} ({h['beds_free']}/{h['beds_total']} beds)"
-            series.setdefault(hid, []).append(h["total_score"])
-
-    # Pick top 4 by score at lambda=1.0
-    top_ids = [h["hospital_id"] for h in cardiac_rows[2]["all_hospitals"][:4]]
-    fig, ax = plt.subplots(figsize=(8.8, 3.8), dpi=300)
+    # Figure 3: Lambda Sensitivity Curve (Trauma and Neurology crossover scenarios)
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10.5, 3.8), dpi=300)
     palette = ["#1D4ED8", "#15803D", "#D97706", "#B91C1C"]
-    for idx, hid in enumerate(top_ids):
-        ax.plot(lambdas, series[hid], marker="o", linewidth=2.0, color=palette[idx % len(palette)], label=hospital_names[hid])
-    ax.set_title("Hospital Score Sensitivity vs Unavailability Weight λ (Cardiac Call at Demo Incident)", fontsize=10.5, fontweight="bold", color="#0F172A")
-    ax.set_xlabel("Trade-off Weight Parameter (λ)", fontsize=9)
-    ax.set_ylabel("Composite Score: travel_time(h) + λ·penalty(h)", fontsize=9)
-    ax.grid(True, alpha=0.7)
-    ax.legend(fontsize=7.8, loc="upper left")
+
+    for ax, spec_key, title_lbl in [
+        (ax1, "trauma", "Trauma Call: Diverts HOSP_5 → HOSP_2 at λ ≥ 0.5"),
+        (ax2, "neurology", "Neurology Call: Diverts HOSP_5 → HOSP_3 at λ ≥ 1.5"),
+    ]:
+        rows = lambda_data["sweep_by_specialty"][spec_key]
+        lambdas = [r["lambda"] for r in rows]
+        hospital_names = {}
+        series = {}
+        for row in rows:
+            for h in row["all_hospitals"]:
+                hid = h["hospital_id"]
+                hospital_names[hid] = f"{hid} ({h['beds_free']}/{h['beds_total']} beds)"
+                series.setdefault(hid, []).append(h["total_score"])
+        top_ids = [h["hospital_id"] for h in rows[2]["all_hospitals"][:4]]
+        for idx, hid in enumerate(top_ids):
+            ax.plot(lambdas, series[hid], marker="o", linewidth=1.9, color=palette[idx % len(palette)], label=hospital_names[hid])
+        ax.set_title(title_lbl, fontsize=9.8, fontweight="bold", color="#0F172A")
+        ax.set_xlabel("Trade-off Weight Parameter (λ)", fontsize=8.5)
+        ax.set_ylabel("Composite Score (lower = preferred)", fontsize=8.5)
+        ax.grid(True, alpha=0.7)
+        ax.legend(fontsize=7.3, loc="upper left")
+
     fig.tight_layout()
     fig.savefig(os.path.join(ASSETS_DIR, "fig_lambda_sensitivity.png"), dpi=300)
     plt.close(fig)
