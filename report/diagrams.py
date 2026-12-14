@@ -383,23 +383,23 @@ def svg_dfd_level1() -> str:
   </defs>
 
   <!-- External Entity: User / Evaluator -->
-  <rect x="18" y="72" width="128" height="68" fill="#EFF6FF" stroke="#1E3A8A" stroke-width="1.8"/>
-  <text x="82" y="98" font-family="Times New Roman, serif" font-size="11.5" font-weight="700" fill="#1E3A8A" text-anchor="middle">Dispatcher /</text>
-  <text x="82" y="114" font-family="Times New Roman, serif" font-size="11.5" font-weight="700" fill="#1E3A8A" text-anchor="middle">Evaluator UI</text>
-  <text x="82" y="130" font-family="Consolas, monospace" font-size="8.5" fill="#475569" text-anchor="middle">(Leaflet + Chart.js)</text>
+  <rect x="14" y="72" width="114" height="68" fill="#EFF6FF" stroke="#1E3A8A" stroke-width="1.8"/>
+  <text x="71" y="98" font-family="Times New Roman, serif" font-size="11.5" font-weight="700" fill="#1E3A8A" text-anchor="middle">Dispatcher /</text>
+  <text x="71" y="114" font-family="Times New Roman, serif" font-size="11.5" font-weight="700" fill="#1E3A8A" text-anchor="middle">Evaluator UI</text>
+  <text x="71" y="130" font-family="Consolas, monospace" font-size="8.2" fill="#475569" text-anchor="middle">(Leaflet + Chart.js)</text>
 
   <!-- Arrows 1.0 <-> User -->
-  <line x1="146" y1="92" x2="212" y2="92" stroke="#1E293B" stroke-width="1.5" marker-end="url(#dfd-arr)"/>
-  <text x="179" y="86" font-family="Times New Roman, serif" font-size="8.5" fill="#334155" text-anchor="middle">Click (lat,lon), λ</text>
-  <line x1="212" y1="122" x2="146" y2="122" stroke="#1E293B" stroke-width="1.5" marker-end="url(#dfd-arr)"/>
-  <text x="179" y="136" font-family="Times New Roman, serif" font-size="8.5" fill="#334155" text-anchor="middle">JSON Route + Logs</text>
+  <line x1="128" y1="92" x2="218" y2="92" stroke="#1E293B" stroke-width="1.5" marker-end="url(#dfd-arr)"/>
+  <text x="173" y="85" font-family="Times New Roman, serif" font-size="8.2" fill="#334155" text-anchor="middle">Click (lat,lon), λ</text>
+  <line x1="218" y1="122" x2="128" y2="122" stroke="#1E293B" stroke-width="1.5" marker-end="url(#dfd-arr)"/>
+  <text x="173" y="136" font-family="Times New Roman, serif" font-size="8.2" fill="#334155" text-anchor="middle">JSON Route + Logs</text>
 
   <!-- Process 1.0 FastAPI Gateway -->
-  <rect x="215" y="64" width="142" height="84" rx="14" fill="#F8FAFC" stroke="#0F766E" stroke-width="1.8"/>
-  <text x="286" y="88" font-family="Times New Roman, serif" font-size="11" font-weight="700" fill="#0F766E" text-anchor="middle">1.0 FastAPI REST</text>
-  <text x="286" y="104" font-family="Times New Roman, serif" font-size="11" font-weight="700" fill="#0F766E" text-anchor="middle">API Router</text>
-  <text x="286" y="122" font-family="Consolas, monospace" font-size="8.5" fill="#475569" text-anchor="middle">/api/dispatch</text>
-  <text x="286" y="136" font-family="Consolas, monospace" font-size="8.5" fill="#475569" text-anchor="middle">/api/benchmark</text>
+  <rect x="221" y="64" width="136" height="84" rx="14" fill="#F8FAFC" stroke="#0F766E" stroke-width="1.8"/>
+  <text x="289" y="88" font-family="Times New Roman, serif" font-size="11" font-weight="700" fill="#0F766E" text-anchor="middle">1.0 FastAPI REST</text>
+  <text x="289" y="104" font-family="Times New Roman, serif" font-size="11" font-weight="700" fill="#0F766E" text-anchor="middle">API Router</text>
+  <text x="289" y="122" font-family="Consolas, monospace" font-size="8.5" fill="#475569" text-anchor="middle">/api/dispatch</text>
+  <text x="289" y="136" font-family="Consolas, monospace" font-size="8.5" fill="#475569" text-anchor="middle">/api/benchmark</text>
 
   <!-- Data Store D1: JSON Cache (top middle) -->
   <line x1="400" y1="16" x2="600" y2="16" stroke="#475569" stroke-width="1.5"/>
