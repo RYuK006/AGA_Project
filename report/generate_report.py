@@ -158,7 +158,7 @@ body {
   display: flex;
   justify-content: space-between;
   gap: 10px;
-  font-size: 8.8pt;
+  font-size: 8.2pt;
   color: #334155;
 }
 
@@ -418,7 +418,8 @@ pre.code-block {
   border-bottom: 1px dotted #CBD5E1;
   display: flex;
   justify-content: space-between;
-  font-size: 9.8pt;
+  gap: 14px;
+  font-size: 9.4pt;
 }
 
 .toc-section {
