@@ -11,7 +11,7 @@ Each diagram maps strictly to the graph structures and pipeline implemented in:
 def svg_toy_graph() -> str:
     """Return vector SVG for the 5-node ground-truth toy graph (S->P->I->H = 130s)."""
     return """
-<svg viewBox="0 0 820 310" width="100%" xmlns="http://www.w3.org/2000/svg" style="background:#F8FAFC;border:1px solid #CBD5E1;border-radius:8px;">
+<svg viewBox="0 0 820 335" width="100%" xmlns="http://www.w3.org/2000/svg" style="background:#F8FAFC;border:1px solid #CBD5E1;border-radius:8px;">
   <defs>
     <marker id="arr-gray" viewBox="0 0 10 10" refX="26" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
       <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#64748B"/>
@@ -51,9 +51,9 @@ def svg_toy_graph() -> str:
     <text x="275" y="80" font-size="14" font-weight="800" fill="#0F172A">P</text>
     <text x="275" y="42" font-size="11" font-weight="600" fill="#15803D">Junction P (d=40s)</text>
 
-    <circle cx="275" cy="235" r="23" fill="#FFFFFF" stroke="#64748B" stroke-width="2.5"/>
-    <text x="275" y="240" font-size="14" font-weight="800" fill="#0F172A">Q</text>
-    <text x="275" y="274" font-size="11" font-weight="600" fill="#475569">Junction Q (d=55s)</text>
+    <circle cx="275" cy="230" r="23" fill="#FFFFFF" stroke="#64748B" stroke-width="2.5"/>
+    <text x="275" y="235" font-size="14" font-weight="800" fill="#0F172A">Q</text>
+    <text x="275" y="269" font-size="11" font-weight="600" fill="#475569">Junction Q (d=55s)</text>
 
     <circle cx="495" cy="155" r="23" fill="#FEF3C7" stroke="#B45309" stroke-width="2.5"/>
     <text x="495" y="160" font-size="14" font-weight="800" fill="#0F172A">I</text>
@@ -65,8 +65,8 @@ def svg_toy_graph() -> str:
   </g>
 
   <!-- Summary Banner -->
-  <rect x="20" y="268" width="780" height="28" rx="5" fill="#EFF6FF" stroke="#BFDBFE"/>
-  <text x="410" y="286" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#1E3A8A" text-anchor="middle">
+  <rect x="20" y="290" width="780" height="28" rx="5" fill="#EFF6FF" stroke="#BFDBFE"/>
+  <text x="410" y="308" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#1E3A8A" text-anchor="middle">
     Optimal Path: S → P → I → H = 40 + 30 + 60 = 130.0s   |   Alt 1: S → Q → I → H = 140.0s   |   Alt 2: S → P → Q → I → H = 145.0s
   </text>
 </svg>
