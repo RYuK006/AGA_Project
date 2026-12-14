@@ -1,0 +1,15 @@
+============================= test session starts =============================
+platform win32 -- Python 3.14.4, pytest-9.2.0, pluggy-1.7.0 -- C:\Users\Aaron\Desktop\AGA_Project\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: C:\Users\Aaron\Desktop\AGA_Project
+plugins: anyio-4.15.1
+collecting ... collected 6 items
+
+tests/test_algorithms.py::test_1_toy_graph_ground_truth PASSED           [ 16%]
+tests/test_algorithms.py::test_2_city_graph_500_queries_cost_equality PASSED [ 33%]
+tests/test_algorithms.py::test_3_astar_heuristic_admissibility PASSED    [ 50%]
+tests/test_algorithms.py::test_4_negative_credit_graph_dijkstra_fails_bellman_succeeds PASSED [ 66%]
+tests/test_algorithms.py::test_5_negative_cycle_detection PASSED         [ 83%]
+tests/test_algorithms.py::test_6_reversed_graph_dijkstra_equivalence PASSED [100%]
+
+============================== 6 passed in 0.65s ==============================
