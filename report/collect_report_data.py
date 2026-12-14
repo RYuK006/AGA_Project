@@ -353,7 +353,7 @@ def generate_analytical_figures(bench_data: dict, lambda_data: dict):
                      textcoords="offset points", ha="center", va="bottom", fontsize=7.5)
 
     # Boxplot comparing Dijkstra vs A* runtime spread (zoomed)
-    ax2.boxplot([d_times, a_times], labels=["Dijkstra (N=300)", "A* (N=300)"],
+    ax2.boxplot([d_times, a_times], tick_labels=["Dijkstra (N=300)", "A* (N=300)"],
                 patch_artist=True,
                 boxprops=dict(facecolor="#EFF6FF", color="#1D4ED8"),
                 medianprops=dict(color="#B91C1C", linewidth=1.6))
