@@ -540,7 +540,7 @@ def build_ch4_dispatch(lambda_data: Dict[str, Any]) -> str:
 </table>
 
 <div class="figure-block">
-  <img src="{fig_lambda}" alt="Hospital Score Sensitivity vs Lambda"/>
+  <img class="plot-img" src="{fig_lambda}" alt="Hospital Score Sensitivity vs Lambda"/>
   <div class="figure-caption">Figure 4.2: Multi-criteria hospital score crossover showing automatic diversion from HOSP_5 (104.6s, lacks trauma/neurology) to HOSP_2 (Trauma, λ ≥ 0.5) and HOSP_3 (Neurology, λ ≥ 1.5).</div>
 </div>
 """.strip()
@@ -621,11 +621,11 @@ def build_ch6_ui_walkthrough(assets_dir: str, dispatch_snaps: Dict[str, Any]) ->
 
 <h2>6.1 Tab 1: Learn (Ground-Truth 5-Node Step-by-Step Trace)</h2>
 <div class="figure-block">
-  <img src="{img_t1_d}" alt="Tab 1 Learn Dijkstra Completed"/>
+  <img class="ui-shot" src="{img_t1_d}" alt="Tab 1 Learn Dijkstra Completed"/>
   <div class="figure-caption">Figure 6.1: Tab 1 running Dijkstra on the 5-node toy graph, showing the finalized distance table (S=0, P=40, Q=55, I=70, H=130s), empty heap at target termination, and emerald optimal path S → P → I → H.</div>
 </div>
 <div class="figure-block">
-  <img src="{img_t1_bf}" alt="Tab 1 Learn Bellman-Ford"/>
+  <img class="ui-shot" src="{img_t1_bf}" alt="Tab 1 Learn Bellman-Ford"/>
   <div class="figure-caption">Figure 6.2: Tab 1 running Bellman-Ford, illustrating pass-based relaxation across all directed edges until convergence at Pass 2 and Pass 5 verification.</div>
 </div>
 
@@ -643,28 +643,28 @@ def build_ch6_ui_walkthrough(assets_dir: str, dispatch_snaps: Dict[str, Any]) ->
   <strong>{n4['frontier_comparison']['dijkstra']['nodes_expanded']}</strong> nodes).
 </p>
 <div class="figure-block">
-  <img src="{img_t2_l1}" alt="Tab 2 Dispatch Trauma Lambda 1"/>
+  <img class="ui-shot" src="{img_t2_l1}" alt="Tab 2 Dispatch Trauma Lambda 1"/>
   <div class="figure-caption">Figure 6.3: Tab 2 City Dispatch (Trauma, λ=1.0) showing Ambulance Unit 6 → Incident → General Hospital and animated Dijkstra (violet) vs. A* (amber) search frontiers.</div>
 </div>
 <div class="figure-block">
-  <img src="{img_t2_l4}" alt="Tab 2 Dispatch Neurology Lambda 4"/>
+  <img class="ui-shot" src="{img_t2_l4}" alt="Tab 2 Dispatch Neurology Lambda 4"/>
   <div class="figure-caption">Figure 6.4: Tab 2 City Dispatch (Neurology, λ=4.0) demonstrating dynamic hospital diversion to SCTIMST Super-Specialty.</div>
 </div>
 
 <div class="page-break"></div>
 <h2>6.3 Tab 3: Benchmark &amp; Cost Equality Audit</h2>
 <div class="figure-block">
-  <img src="{img_t3}" alt="Tab 3 Benchmark Live"/>
+  <img class="ui-shot" src="{img_t3}" alt="Tab 3 Benchmark Live"/>
   <div class="figure-caption">Figure 6.5: Tab 3 live Chart.js benchmark output over N=300 randomized queries confirming 100% optimal path cost equality and 2.01x A* node reduction.</div>
 </div>
 
 <h2>6.4 Tab 4: Negative Edge Weights &amp; Negative Cycle Detection</h2>
 <div class="figure-block">
-  <img src="{img_t4_c}" alt="Tab 4 Negative Credit Scenario A"/>
+  <img class="ui-shot" src="{img_t4_c}" alt="Tab 4 Negative Credit Scenario A"/>
   <div class="figure-caption">Figure 6.6: Tab 4 Scenario A (Signal-Preemption Credit): Dijkstra greedily locks A at 3.0s and returns suboptimal 13.0s (S→A→H), whereas Bellman-Ford discovers 11.0s (S→B→A→H).</div>
 </div>
 <div class="figure-block">
-  <img src="{img_t4_y}" alt="Tab 4 Negative Cycle Scenario B"/>
+  <img class="ui-shot" src="{img_t4_y}" alt="Tab 4 Negative Cycle Scenario B"/>
   <div class="figure-caption">Figure 6.7: Tab 4 Scenario B: Bellman-Ford's Pass V detects remaining edge relaxation along Z→X (-10.0s) and triggers the unbounded negative cycle alert.</div>
 </div>
 """.strip()
@@ -748,11 +748,11 @@ def build_ch7_verification_benchmarks(assets_dir: str, pytest_txt: str, bench: D
 </table>
 
 <div class="figure-block">
-  <img src="{fig_nodes}" alt="Nodes Expanded Distribution"/>
+  <img class="plot-img" src="{fig_nodes}" alt="Nodes Expanded Distribution"/>
   <div class="figure-caption">Figure 7.1: Search space exploration across N=300 queries — A* reduces average node expansions by {bench['node_reduction_ratio']}x ({an['mean']:.1f} vs. {dn['mean']:.1f} nodes).</div>
 </div>
 <div class="figure-block">
-  <img src="{fig_time}" alt="Runtime Comparison"/>
+  <img class="plot-img" src="{fig_time}" alt="Runtime Comparison"/>
   <div class="figure-caption">Figure 7.2: Pure-Python latency comparison across Dijkstra, A*, and Bellman-Ford ({bench['bellman_slowdown_ratio']}x slowdown on O(V·E) sweeps).</div>
 </div>
 
