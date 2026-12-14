@@ -606,7 +606,8 @@ def build_ch6_ui_walkthrough(assets_dir: str, dispatch_snaps: Dict[str, Any]) ->
 <p>
   Every screenshot in this chapter was captured live via Playwright against the running FastAPI backend after resolving
   non-finite JSON float serialization (<code>inf</code>/<code>-inf</code>) in <code>/api/run-toy</code> and
-  <code>/api/run-negative</code>, ensuring complete end-to-end visual verification.
+  <code>/api/run-negative</code> (<code>app.py</code>) and scoping the global SVG CSS rule to <code>.svg-container svg</code>
+  (<code>frontend/style.css</code>) so Leaflet overlay polylines and frontier circles render at full map dimensions.
 </p>
 
 <h2>6.1 Tab 1: Learn (Ground-Truth 5-Node Step-by-Step Trace)</h2>
