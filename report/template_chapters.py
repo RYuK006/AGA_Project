@@ -53,6 +53,7 @@ def build_ch1_introduction(reg: AnchorRegistry) -> str:
   Furthermore, the system demonstrates every core theoretical concept practically inside an interactive four-tab browser application: interactive state-table and heap stepping on a 5-node ground-truth graph, live dispatch with side-by-side frontier exploration comparison and dynamic hospital-crowding sensitivity (&lambda;), randomized 300-query statistical benchmarking, and explicit signal-preemption negative-weight and negative-cycle failure demonstrations.
 </p>
 
+<div class="keep-together">
 {reg.add_section("1.3 Baseline Comparison with Conventional Routing")}
 {reg.add_table_caption("Table 1.1", "Structural Comparison between Naive Routing and the Proposed Graph Dispatch System")}
 <table class="tpl-table">
@@ -91,6 +92,7 @@ def build_ch1_introduction(reg: AnchorRegistry) -> str:
     </tr>
   </tbody>
 </table>
+</div>
 """.strip()
 
 
@@ -101,7 +103,7 @@ def build_ch2_objectives(reg: AnchorRegistry) -> str:
 
 {reg.add_section("2.1 Problem Statement and Objectives")}
 <p>
-  <strong>Problem Statement:</strong> Given a directed urban road network graph G = (V, E, w) with non-negative travel-time weights (seconds), a fleet of K spatial ambulance units { '{A_1, ..., A_K}' }, a set of M hospitals { '{H_1, ..., H_M}' } with node-resident capacity and clinical specialty attributes, and an incident scene (lat, lon) arriving at time t<sub>0</sub>: determine the fastest reachable ambulance A*, the optimal receiving hospital H* balancing transit time against unavailability penalty, and the exact shortest composite mission path A* &rarr; I &rarr; H*, while rigorously verifying algorithm optimality, heuristic admissibility, and negative-weight behavior.
+  <strong>Problem Statement:</strong> Given a directed urban road network graph G = (V, E, w) with non-negative travel-time weights (seconds), a fleet of K spatial ambulance units {{A<sub>1</sub>, &hellip;, A<sub>K</sub>}}, a set of M hospitals {{H<sub>1</sub>, &hellip;, H<sub>M</sub>}} with node-resident capacity and clinical specialty attributes, and an incident scene (lat, lon) arriving at time t<sub>0</sub>: determine the fastest reachable ambulance A*, the optimal receiving hospital H* balancing transit time against unavailability penalty, and the exact shortest composite mission path A* &rarr; I &rarr; H*, while rigorously verifying algorithm optimality, heuristic admissibility, and negative-weight behavior.
 </p>
 <p>
   To satisfy both emergency logistics requirements and the <strong>PBCAT504</strong> syllabus objectives (CO1 and CO3), the system pursues five engineering objectives:
@@ -340,7 +342,7 @@ def build_ch4_system_design(reg: AnchorRegistry) -> str:
   Construct the transposed graph G<sub>rev</sub> = (V, E<sub>rev</sub>, w<sub>rev</sub>) where (u, v) &isin; E with weight w if and only if (v, u) &isin; E<sub>rev</sub> with identical weight w. Every directed path P = &langle;v<sub>0</sub>, v<sub>1</sub>, &hellip;, v<sub>k</sub>&rangle; in G maps bijectively to the reversed directed path P<sub>rev</sub> = &langle;v<sub>k</sub>, &hellip;, v<sub>1</sub>, v<sub>0</sub>&rangle; in G<sub>rev</sub> with equal total cost. Consequently:
 </p>
 <div class="formula-box">
-  &delta;<sub>G</sub>(A<sub>j</sub>, I) = &delta;<sub>G_rev</sub>(I, A<sub>j</sub>) &nbsp;&nbsp;&forall; j &isin; {1, &hellip;, K}
+  &delta;<sub>G</sub>(A<sub>j</sub>, I) = &delta;<sub>G_rev</sub>(I, A<sub>j</sub>) &nbsp;&nbsp;&forall; j &isin; {{1, &hellip;, K}}
 </div>
 <p>
   Executing one un-targeted single-source Dijkstra search rooted at I on G<sub>rev</sub> simultaneously reveals the exact shortest travel time from all K = 8 ambulances to I in O((V+E) log V), avoiding K separate forward searches.
