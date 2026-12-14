@@ -1,536 +1,309 @@
-"""Generate Formal Academic PDF Project Report (A4) for Emergency Ambulance Routing System.
+"""Two-Pass ISO A4 Report Compiler matching Providence / KTU PBCAT504 Template.
 
-Renders a richly formatted academic HTML document embedding:
-- Cover page with team, guide, course, and date metadata
-- Clean vector SVG diagrams (from report/diagrams.py)
-- Mathematical equations, complexity tables, and algorithm pseudocode
-- Complete codebase & REST API architecture audit
-- Synchronized pytest logs, 300-query benchmark tables, matplotlib charts, and live UI screenshots
-- Outputs A4 PDF via Playwright Chromium: `Emergency_Ambulance_Routing_Report.pdf`
+Stages:
+1. Renders Cover Page (`cover.html` -> `cover_tmp.pdf`, full-bleed #0070C0).
+2. Renders Body + References (`body.html` -> `body_tmp.pdf`), extracting exact Arabic
+   page numbers for every Chapter, Section, Figure, and Table via embedded markers.
+3. Renders Front Matter in two convergence passes (`front.html` -> `front_tmp.pdf`),
+   computing exact lowercase Roman page numbers (`ii`, `iii`, ...) and dot-leader TOC.
+4. Stamps the official Providence crest header, crimson-gold footer bar, and centered
+   Times New Roman Roman/Arabic page numbers across all interior pages via PyMuPDF.
+5. Outputs final compiled A4 PDF to `Emergency_Ambulance_Routing_Report.pdf`.
 """
 
-import base64
-import html
 import json
 import os
+import re
 import sys
+from typing import Dict, List, Tuple
+
+import fitz
+from playwright.sync_api import sync_playwright
 
 ROOT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if ROOT_DIR not in sys.path:
     sys.path.insert(0, ROOT_DIR)
 
-from playwright.sync_api import sync_playwright
-from report.sections import (
-    build_ch1_problem,
-    build_ch2_graph_model,
-    build_ch3_algorithms,
-    build_ch4_dispatch,
-    build_ch5_architecture,
-    build_ch6_ui_walkthrough,
-    build_ch7_verification_benchmarks,
-    build_ch8_conclusion_refs,
-    build_cover_and_toc,
+from report.template_chapters import (
+    build_ch1_introduction,
+    build_ch2_objectives,
+    build_ch3_system_analysis,
+    build_ch4_system_design,
+    build_ch5_storage_design,
+    build_ch6_implementation,
+)
+from report.template_frontmatter import (
+    COMMON_TEMPLATE_CSS,
+    build_cover_html,
+    build_frontmatter_html,
+)
+from report.template_helpers import AnchorRegistry
+from report.template_results_code import (
+    build_ch7_results,
+    build_ch8_code_listing,
+    build_ch9_and_references,
 )
 
-ASSETS_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "assets")
+REPORT_DIR = os.path.dirname(os.path.abspath(__file__))
+ASSETS_DIR = os.path.join(REPORT_DIR, "assets")
+TPL_ASSETS_DIR = os.path.join(REPORT_DIR, "template_assets")
 OUTPUT_PDF = os.path.join(ROOT_DIR, "Emergency_Ambulance_Routing_Report.pdf")
-HTML_OUT = os.path.join(ASSETS_DIR, "report.html")
 
 
-def img_to_data_uri(path: str) -> str:
-    """Encode PNG asset as base64 data URI for self-contained HTML-to-PDF rendering."""
-    with open(path, "rb") as f:
-        b64 = base64.b64encode(f.read()).decode("ascii")
-    return f"data:image/png;base64,{b64}"
+def to_roman(num: int) -> str:
+    """Convert positive integer to lowercase Roman numeral string."""
+    val = [1000, 900, 500, 400, 100, 90, 50, 40, 10, 9, 5, 4, 1]
+    syb = ["m", "cm", "d", "cd", "c", "xc", "l", "xl", "x", "ix", "v", "iv", "i"]
+    out = []
+    n = max(1, num)
+    for v, s in zip(val, syb):
+        while n >= v:
+            out.append(s)
+            n -= v
+    return "".join(out)
 
 
-def load_json(name: str) -> dict:
+def _load_json(name: str) -> dict:
     with open(os.path.join(ASSETS_DIR, name), "r", encoding="utf-8") as f:
         return json.load(f)
 
 
-def load_text(name: str) -> str:
+def _load_text(name: str) -> str:
     with open(os.path.join(ASSETS_DIR, name), "r", encoding="utf-8") as f:
         return f.read()
 
 
-REPORT_CSS = """
-@page {
-  size: A4;
-  margin: 19mm 15mm 18mm 15mm;
-}
-
-* {
-  box-sizing: border-box;
-}
-
-body {
-  font-family: 'Segoe UI', 'Inter', Arial, sans-serif;
-  font-size: 9.6pt;
-  line-height: 1.45;
-  color: #0F172A;
-  margin: 0;
-  padding: 0;
-}
-
-/* Cover Page */
-.cover-page {
-  page-break-after: always;
-  min-height: 248mm;
-  max-height: 256mm;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  border: 2px solid #CBD5E1;
-  border-top: 8px solid #1D4ED8;
-  border-radius: 6px;
-  padding: 16mm 14mm;
-  background: linear-gradient(180deg, #F8FAFC 0%, #FFFFFF 35%);
-}
-
-.cover-kicker {
-  font-size: 9.5pt;
-  font-weight: 800;
-  letter-spacing: 1.2px;
-  text-transform: uppercase;
-  color: #1D4ED8;
-  margin-bottom: 8px;
-}
-
-.cover-title {
-  font-size: 26pt;
-  font-weight: 800;
-  line-height: 1.18;
-  color: #0F172A;
-  margin: 6px 0 12px 0;
-}
-
-.cover-subtitle {
-  font-size: 12.5pt;
-  font-weight: 500;
-  color: #475569;
-  line-height: 1.45;
-  margin-bottom: 18px;
-  padding-bottom: 14px;
-  border-bottom: 1.5px solid #E2E8F0;
-}
-
-.cover-box {
-  background: #F8FAFC;
-  border: 1px solid #CBD5E1;
-  border-left: 4px solid #1D4ED8;
-  border-radius: 4px;
-  padding: 12px 14px;
-  margin: 12px 0;
-}
-
-.cover-box-title {
-  font-size: 9pt;
-  font-weight: 800;
-  text-transform: uppercase;
-  letter-spacing: 0.8px;
-  color: #1E3A8A;
-  margin-bottom: 6px;
-}
-
-.team-table {
-  width: 100%;
-  border-collapse: collapse;
-  margin-top: 8px;
-  font-size: 9.8pt;
-}
-
-.team-table th, .team-table td {
-  border: 1px solid #CBD5E1;
-  padding: 6px 10px;
-  text-align: left;
-}
-
-.team-table th {
-  background: #EFF6FF;
-  color: #1E3A8A;
-  font-weight: 700;
-}
-
-.cover-footer {
-  border-top: 1.5px solid #E2E8F0;
-  padding-top: 10px;
-  display: flex;
-  justify-content: space-between;
-  gap: 10px;
-  font-size: 8.2pt;
-  color: #334155;
-}
-
-.cover-footer div {
-  white-space: nowrap;
-}
-
-/* Headings */
-h1.chapter-title {
-  font-size: 15pt;
-  font-weight: 800;
-  color: #0F172A;
-  border-bottom: 2.5px solid #1D4ED8;
-  padding-bottom: 4px;
-  margin: 16px 0 9px 0;
-  break-inside: avoid;
-  page-break-inside: avoid;
-  break-after: avoid;
-  page-break-after: avoid;
-}
-
-.chapter-num {
-  color: #1D4ED8;
-  font-size: 10pt;
-  font-weight: 800;
-  text-transform: uppercase;
-  letter-spacing: 0.9px;
-  display: block;
-  margin-bottom: 2px;
-}
-
-h2 {
-  font-size: 12.2pt;
-  font-weight: 700;
-  color: #1E3A8A;
-  margin: 15px 0 7px 0;
-  page-break-after: avoid;
-}
-
-h3 {
-  font-size: 10.6pt;
-  font-weight: 700;
-  color: #0F172A;
-  margin: 11px 0 5px 0;
-  page-break-after: avoid;
-}
-
-p {
-  margin: 0 0 8px 0;
-  text-align: justify;
-}
-
-ul, ol {
-  margin: 4px 0 10px 0;
-  padding-left: 20px;
-}
-
-li {
-  margin-bottom: 4px;
-}
-
-.page-break {
-  page-break-before: always;
-}
-
-/* Tables */
-table.data-table {
-  width: 100%;
-  border-collapse: collapse;
-  margin: 7px 0 11px 0;
-  font-size: 8.5pt;
-}
-
-table.data-table thead {
-  display: table-header-group;
-}
-
-table.data-table tr {
-  break-inside: avoid;
-  page-break-inside: avoid;
-}
-
-table.data-table th, table.data-table td {
-  border: 1px solid #CBD5E1;
-  padding: 5px 7px;
-  text-align: left;
-  vertical-align: top;
-}
-
-table.data-table th {
-  background: #F1F5F9;
-  color: #0F172A;
-  font-weight: 700;
-}
-
-table.data-table tr:nth-child(even) td {
-  background: #F8FAFC;
-}
-
-.mono {
-  font-family: 'Consolas', 'JetBrains Mono', monospace;
-  font-size: 8.6pt;
-}
-
-code {
-  font-family: 'Consolas', 'JetBrains Mono', monospace;
-  font-size: 8.8pt;
-  background: #F1F5F9;
-  color: #0F172A;
-  padding: 1px 4px;
-  border-radius: 3px;
-  border: 1px solid #E2E8F0;
-}
-
-/* Code / Pseudocode Blocks */
-pre.code-block {
-  background: #F8FAFC;
-  border: 1px solid #CBD5E1;
-  border-left: 3.5px solid #334155;
-  border-radius: 4px;
-  padding: 9px 11px;
-  font-family: 'Consolas', 'JetBrains Mono', monospace;
-  font-size: 8.2pt;
-  line-height: 1.42;
-  white-space: pre-wrap;
-  word-break: break-word;
-  margin: 8px 0 12px 0;
-  break-inside: avoid;
-}
-
-/* Callouts & Math Boxes */
-.callout {
-  border-radius: 5px;
-  padding: 9px 12px;
-  margin: 10px 0 12px 0;
-  font-size: 9.4pt;
-  break-inside: avoid;
-}
-
-.callout-info {
-  background: #EFF6FF;
-  border: 1px solid #BFDBFE;
-  border-left: 4px solid #1D4ED8;
-}
-
-.callout-warn {
-  background: #FFFBEB;
-  border: 1px solid #FDE68A;
-  border-left: 4px solid #D97706;
-}
-
-.callout-success {
-  background: #F0FDF4;
-  border: 1px solid #BBF7D0;
-  border-left: 4px solid #15803D;
-}
-
-.callout-danger {
-  background: #FEF2F2;
-  border: 1px solid #FECACA;
-  border-left: 4px solid #B91C1C;
-}
-
-.math-box {
-  background: #F8FAFC;
-  border: 1px solid #CBD5E1;
-  border-radius: 5px;
-  padding: 8px 12px;
-  margin: 8px 0 12px 0;
-  text-align: center;
-  font-family: 'Cambria Math', 'Georgia', serif;
-  font-size: 10.6pt;
-  color: #0F172A;
-  break-inside: avoid;
-}
-
-/* Figures & Screenshots */
-.figure-block {
-  margin: 9px 0 11px 0;
-  text-align: center;
-  break-inside: avoid;
-  page-break-inside: avoid;
-}
-
-.figure-block img {
-  max-width: 100%;
-  border: 1px solid #CBD5E1;
-  border-radius: 5px;
-}
-
-.figure-block img.ui-shot {
-  max-height: 92mm;
-  width: auto;
-  max-width: 100%;
-}
-
-.figure-block img.plot-img {
-  max-height: 68mm;
-  width: auto;
-  max-width: 100%;
-}
-
-.figure-block svg {
-  max-height: 60mm;
-  width: 100%;
-  height: auto;
-}
-
-.figure-caption {
-  font-size: 8.7pt;
-  font-weight: 600;
-  color: #475569;
-  margin-top: 5px;
-  text-align: center;
-}
-
-.kpi-grid {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 8px;
-  margin: 10px 0 14px 0;
-  break-inside: avoid;
-}
-
-.kpi-card {
-  background: #F8FAFC;
-  border: 1px solid #CBD5E1;
-  border-top: 3px solid #1D4ED8;
-  border-radius: 5px;
-  padding: 8px 9px;
-  text-align: center;
-}
-
-.kpi-val {
-  font-family: 'Consolas', monospace;
-  font-size: 13.5pt;
-  font-weight: 800;
-  color: #0F172A;
-}
-
-.kpi-lbl {
-  font-size: 7.8pt;
-  font-weight: 700;
-  text-transform: uppercase;
-  color: #475569;
-  margin-top: 2px;
-}
-
-.toc-list {
-  list-style: none;
-  padding-left: 0;
-  margin: 8px 0;
-}
-
-.toc-list li {
-  padding: 4px 0;
-  border-bottom: 1px dotted #CBD5E1;
-  display: flex;
-  justify-content: space-between;
-  gap: 14px;
-  font-size: 9.4pt;
-}
-
-.toc-section {
-  font-weight: 700;
-  color: #0F172A;
-}
-
-.toc-sub {
-  color: #475569;
-  font-size: 9pt;
-}
-
-.badge-pass {
-  display: inline-block;
-  background: #DCFCE7;
-  color: #166534;
-  border: 1px solid #86EFAC;
-  border-radius: 10px;
-  padding: 1px 7px;
-  font-size: 7.8pt;
-  font-weight: 700;
-}
-
-.badge-fail {
-  display: inline-block;
-  background: #FEE2E2;
-  color: #991B1B;
-  border: 1px solid #FCA5A5;
-  border-radius: 10px;
-  padding: 1px 7px;
-  font-size: 7.8pt;
-  font-weight: 700;
-}
-"""
+def _render_html_to_pdf(page, html_path: str, pdf_path: str, cover_mode: bool = False):
+    """Print an HTML file to A4 PDF using Playwright headless Chromium."""
+    page.goto(f"file:///{html_path.replace(os.sep, '/')}", wait_until="load")
+    margin = {"top": "0mm", "right": "0mm", "bottom": "0mm", "left": "0mm"} if cover_mode else {
+        "top": "26mm", "right": "18mm", "bottom": "23mm", "left": "18mm"
+    }
+    page.pdf(
+        path=pdf_path,
+        format="A4",
+        prefer_css_page_size=True,
+        print_background=True,
+        display_header_footer=False,
+        margin=margin,
+    )
 
 
-def build_html_document() -> str:
-    """Assemble full A4 HTML document from verified report assets and sections."""
-    bench = load_json("report_benchmark_data.json")
-    lambda_data = load_json("lambda_sensitivity.json")
-    dispatch_snaps = load_json("dispatch_snapshots.json")
-    pytest_txt = load_text("pytest_output.txt")
+def _extract_body_anchors(body_pdf_path: str) -> Tuple[Dict[int, str], Dict[int, str], Dict[int, str]]:
+    """Scan rendered body PDF pages for TOC, FIG, and TBL page markers."""
+    doc = fitz.open(body_pdf_path)
+    toc_pages: Dict[int, str] = {}
+    fig_pages: Dict[int, str] = {}
+    tbl_pages: Dict[int, str] = {}
 
-    sections_html = "\n".join([
-        build_cover_and_toc(bench, lambda_data),
-        build_ch1_problem(),
-        build_ch2_graph_model(lambda_data),
-        build_ch3_algorithms(),
-        build_ch4_dispatch(lambda_data),
-        build_ch5_architecture(),
-        build_ch6_ui_walkthrough(ASSETS_DIR, dispatch_snaps),
-        build_ch7_verification_benchmarks(ASSETS_DIR, pytest_txt, bench),
-        build_ch8_conclusion_refs(),
-    ])
+    for pno in range(len(doc)):
+        txt = doc[pno].get_text("text")
+        pg_str = str(pno + 1)
+        for m in re.finditer(r"@@TOC:(\d+)@@", txt):
+            toc_pages.setdefault(int(m.group(1)), pg_str)
+        for m in re.finditer(r"@@FIG:(\d+)@@", txt):
+            fig_pages.setdefault(int(m.group(1)), pg_str)
+        for m in re.finditer(r"@@TBL:(\d+)@@", txt):
+            tbl_pages.setdefault(int(m.group(1)), pg_str)
+
+    doc.close()
+    return toc_pages, fig_pages, tbl_pages
+
+
+def _extract_front_marks(front_pdf_path: str) -> Dict[str, str]:
+    """Scan rendered frontmatter PDF pages and return Roman numerals (starting at ii)."""
+    doc = fitz.open(front_pdf_path)
+    marks: Dict[str, str] = {}
+    for pno in range(len(doc)):
+        txt = doc[pno].get_text("text")
+        pg_roman = to_roman(pno + 2)
+        for m in re.finditer(r"@@FM_MARK:([^@]+)@@", txt):
+            marks.setdefault(m.group(1).strip(), pg_roman)
+    doc.close()
+    return marks
+
+
+def _stamp_template_chrome(doc: fitz.Document, start_num: int, is_roman: bool):
+    """Stamp official Providence top-right crest, crimson-gold footer bar, and page numbers."""
+    with open(os.path.join(TPL_ASSETS_DIR, "header_logo.jpg"), "rb") as f:
+        header_bytes = f.read()
+    with open(os.path.join(TPL_ASSETS_DIR, "footer_bar.jpg"), "rb") as f:
+        footer_bytes = f.read()
+
+    # Exact coordinates aligned with PBCST304 PROJECT REPORT TEMPLATE.pdf A4 geometry
+    header_rect = fitz.Rect(336.5, 12.75, 541.6, 69.0)
+    footer_rect = fitz.Rect(0.0, 818.25, 595.28, 841.89)
+    num_rect = fitz.Rect(0.0, 783.0, 595.28, 804.0)
+
+    for idx in range(len(doc)):
+        page = doc[idx]
+        page.insert_image(header_rect, stream=header_bytes, keep_proportion=True)
+        page.insert_image(footer_rect, stream=footer_bytes, keep_proportion=False)
+        label = to_roman(start_num + idx) if is_roman else str(start_num + idx)
+        page.insert_textbox(
+            num_rect,
+            label,
+            fontsize=11.5,
+            fontname="tiro",
+            color=(0.0, 0.0, 0.0),
+            align=fitz.TEXT_ALIGN_CENTER,
+        )
+
+
+def build_body_html(reg: AnchorRegistry) -> str:
+    """Assemble Chapters 1 through 9 + References HTML string."""
+    bench_data = _load_json("report_benchmark_data.json")
+    sens_data = _load_json("lambda_sensitivity.json")
+    pytest_txt = _load_text("pytest_output.txt")
+
+    body_chunks = [
+        build_ch1_introduction(reg),
+        build_ch2_objectives(reg),
+        build_ch3_system_analysis(reg),
+        build_ch4_system_design(reg),
+        build_ch5_storage_design(reg, sens_data),
+        build_ch6_implementation(reg),
+        build_ch7_results(reg, ASSETS_DIR, pytest_txt, bench_data, sens_data),
+        build_ch8_code_listing(reg, ROOT_DIR),
+        build_ch9_and_references(reg),
+    ]
+    joined = "\n".join(body_chunks)
 
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8"/>
-  <title>Emergency Ambulance Routing System — Project Report</title>
-  <style>{REPORT_CSS}</style>
+<meta charset="UTF-8">
+<style>
+{COMMON_TEMPLATE_CSS}
+</style>
 </head>
 <body>
-{sections_html}
+{joined}
 </body>
-</html>
-"""
+</html>"""
+
+
+def _build_toc_lof_lot(
+    reg: AnchorRegistry,
+    toc_pages: Dict[int, str],
+    fig_pages: Dict[int, str],
+    tbl_pages: Dict[int, str],
+):
+    """Build ordered TOC, LOF, and LOT tables from parsed PDF page mappings."""
+    toc_entries = []
+    for item in reg.toc_items:
+        pg = toc_pages.get(item["idx"], "?")
+        if item["kind"] == "chapter":
+            toc_entries.append({"title": item["label"], "pg": pg, "style": "toc-bold toc-chap-num"})
+            toc_entries.append({"title": item["title_line2"], "pg": pg, "style": "toc-bold"})
+        elif item["kind"] == "references":
+            toc_entries.append({"title": item["label"], "pg": pg, "style": "toc-bold"})
+        else:
+            toc_entries.append({"title": item["label"], "pg": pg, "style": "toc-sub"})
+
+    lof_entries = [
+        (fnum, fname, fig_pages.get(i, "?"))
+        for i, (fnum, fname) in enumerate(reg.figures)
+    ]
+    lot_entries = [
+        (tnum, tname, tbl_pages.get(i, "?"))
+        for i, (tnum, tname) in enumerate(reg.tables)
+    ]
+    return toc_entries, lof_entries, lot_entries
 
 
 def compile_pdf():
-    """Compile HTML report to ISO A4 PDF using Playwright headless Chromium."""
-    print("[INFO] Assembling HTML report...")
-    html_doc = build_html_document()
-    with open(HTML_OUT, "w", encoding="utf-8") as f:
-        f.write(html_doc)
-    print(f"[INFO] Wrote {HTML_OUT}")
+    """Compile official two-pass ISO A4 Providence template report."""
+    os.makedirs(ASSETS_DIR, exist_ok=True)
+    reg = AnchorRegistry()
 
-    header_tpl = (
-        '<div style="width:100%;font-family:Segoe UI,Arial,sans-serif;font-size:7.5pt;'
-        'color:#64748B;padding:0 15mm;display:flex;justify-content:space-between;'
-        'border-bottom:0.5pt solid #E2E8F0;padding-bottom:3px;">'
-        '<span>Emergency Ambulance Routing System</span>'
-        '<span>KTU B.Tech S5 • Advanced Graph Algorithms</span>'
-        '</div>'
-    )
-    footer_tpl = (
-        '<div style="width:100%;font-family:Segoe UI,Arial,sans-serif;font-size:7.5pt;'
-        'color:#64748B;padding:0 15mm;display:flex;justify-content:space-between;'
-        'border-top:0.5pt solid #E2E8F0;padding-top:3px;">'
-        '<span>Dr. Remya R • PRC24CA001, 020, 039, 049, 055</span>'
-        '<span>Page <span class="pageNumber"></span> of <span class="totalPages"></span></span>'
-        '</div>'
-    )
+    cover_html_path = os.path.join(ASSETS_DIR, "cover.html")
+    front_html_path = os.path.join(ASSETS_DIR, "frontmatter.html")
+    body_html_path = os.path.join(ASSETS_DIR, "body.html")
 
-    print(f"[INFO] Rendering ISO A4 PDF to {OUTPUT_PDF} ...")
-    with sync_playwright() as p:
-        browser = p.chromium.launch(headless=True)
-        page = browser.new_page()
-        page.goto(f"file:///{HTML_OUT.replace(os.sep, '/')}", wait_until="load")
-        page.pdf(
-            path=OUTPUT_PDF,
-            format="A4",
-            prefer_css_page_size=True,
-            print_background=True,
-            display_header_footer=True,
-            header_template=header_tpl,
-            footer_template=footer_tpl,
-            margin={"top": "19mm", "bottom": "18mm", "left": "15mm", "right": "15mm"},
+    cover_tmp = os.path.join(ASSETS_DIR, "cover_tmp.pdf")
+    front_tmp = os.path.join(ASSETS_DIR, "front_tmp.pdf")
+    body_tmp = os.path.join(ASSETS_DIR, "body_tmp.pdf")
+
+    try:
+        print("[INFO] Assembling Cover and Chapters 1-9 HTML...")
+        with open(cover_html_path, "w", encoding="utf-8") as f:
+            f.write(build_cover_html(TPL_ASSETS_DIR))
+        with open(body_html_path, "w", encoding="utf-8") as f:
+            f.write(build_body_html(reg))
+
+        with sync_playwright() as p:
+            browser = p.chromium.launch(headless=True)
+            page = browser.new_page()
+
+            print("[INFO] Pass 1: Rendering Cover & Body PDF to compute exact pagination...")
+            _render_html_to_pdf(page, cover_html_path, cover_tmp, cover_mode=True)
+            _render_html_to_pdf(page, body_html_path, body_tmp, cover_mode=False)
+
+            toc_pages, fig_pages, tbl_pages = _extract_body_anchors(body_tmp)
+            if len(toc_pages) != len(reg.toc_items):
+                print(f"[WARN] TOC anchors matched {len(toc_pages)}/{len(reg.toc_items)}")
+            if len(fig_pages) != len(reg.figures):
+                print(f"[WARN] FIG anchors matched {len(fig_pages)}/{len(reg.figures)}")
+            if len(tbl_pages) != len(reg.tables):
+                print(f"[WARN] TBL anchors matched {len(tbl_pages)}/{len(reg.tables)}")
+
+            toc_entries, lof_entries, lot_entries = _build_toc_lof_lot(
+                reg, toc_pages, fig_pages, tbl_pages
+            )
+
+            print("[INFO] Pass 2: Resolving Roman front-matter pagination & dot-leader TOC...")
+            front_pages: Dict[str, str] = {}
+            for _ in range(3):
+                with open(front_html_path, "w", encoding="utf-8") as f:
+                    f.write(
+                        build_frontmatter_html(
+                            TPL_ASSETS_DIR, toc_entries, lof_entries, lot_entries, front_pages
+                        )
+                    )
+                _render_html_to_pdf(page, front_html_path, front_tmp, cover_mode=False)
+                new_marks = _extract_front_marks(front_tmp)
+                if new_marks == front_pages:
+                    break
+                front_pages = new_marks
+
+            browser.close()
+
+        print("[INFO] Stamping official Providence crest header, footer bar & page numbers...")
+        cover_doc = fitz.open(cover_tmp)
+        front_doc = fitz.open(front_tmp)
+        body_doc = fitz.open(body_tmp)
+
+        _stamp_template_chrome(front_doc, start_num=2, is_roman=True)
+        _stamp_template_chrome(body_doc, start_num=1, is_roman=False)
+
+        final_doc = fitz.open()
+        final_doc.insert_pdf(cover_doc)
+        final_doc.insert_pdf(front_doc)
+        final_doc.insert_pdf(body_doc)
+        final_doc.save(OUTPUT_PDF, deflate=True, garbage=4)
+
+        total_pages = len(final_doc)
+        front_count = len(front_doc)
+        body_count = len(body_doc)
+
+        cover_doc.close()
+        front_doc.close()
+        body_doc.close()
+        final_doc.close()
+
+        print(
+            f"[SUCCESS] Generated Providence PBCAT504 ISO A4 PDF: {OUTPUT_PDF} "
+            f"(Total={total_pages} pages: 1 cover + {front_count} Roman [ii..{to_roman(front_count + 1)}] "
+            f"+ {body_count} Arabic [1..{body_count}])"
         )
-        browser.close()
-    print(f"[SUCCESS] Generated A4 PDF: {OUTPUT_PDF}")
+    finally:
+        for tmp_path in (cover_tmp, front_tmp, body_tmp):
+            if os.path.exists(tmp_path):
+                try:
+                    os.remove(tmp_path)
+                except OSError:
+                    pass
 
 
 if __name__ == "__main__":
