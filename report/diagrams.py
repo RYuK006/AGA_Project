@@ -257,3 +257,186 @@ def svg_graph_pipeline() -> str:
   <text x="746" y="103" font-family="Segoe UI, Arial, sans-serif" font-size="9.5" fill="#166534" text-anchor="middle">Zero-Latency Reload</text>
 </svg>
 """.strip()
+
+
+def svg_class_diagram() -> str:
+    """Return UML Class & Module Interaction SVG mapped strictly to repository code."""
+    return """
+<svg viewBox="0 0 840 405" width="100%" xmlns="http://www.w3.org/2000/svg" style="background:#FFFFFF;border:1px solid #94A3B8;border-radius:4px;">
+  <defs>
+    <marker id="uml-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 9 5 L 0 9 z" fill="#334155"/>
+    </marker>
+    <marker id="uml-open" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1.5 L 8 5 L 0 8.5" fill="none" stroke="#1D4ED8" stroke-width="1.5"/>
+    </marker>
+  </defs>
+
+  <!-- WeightedDirectedGraph -->
+  <rect x="20" y="20" width="265" height="195" fill="#F8FAFC" stroke="#1E3A8A" stroke-width="1.6"/>
+  <rect x="20" y="20" width="265" height="28" fill="#1E3A8A"/>
+  <text x="152" y="38" font-family="Times New Roman, serif" font-size="12" font-weight="700" fill="#FFFFFF" text-anchor="middle">WeightedDirectedGraph</text>
+  <line x1="20" y1="112" x2="285" y2="112" stroke="#CBD5E1" stroke-width="1"/>
+  <g font-family="Consolas, monospace" font-size="9.2" fill="#0F172A">
+    <text x="28" y="64">+ adj: Dict[Any, List[(Any, float)]]</text>
+    <text x="28" y="78">+ nodes: Dict[Any, Dict[str, Any]]</text>
+    <text x="28" y="92">+ edge_meta: Dict[(u,v), Dict]</text>
+    <text x="28" y="105">+ v_max: float  (max speed m/s)</text>
+    <text x="28" y="128">+ add_node() / add_edge()</text>
+    <text x="28" y="142">+ get_neighbors(u) / get_edges()</text>
+    <text x="28" y="156">+ get_reversed_graph()</text>
+    <text x="28" y="170">+ extract_largest_scc() [Tarjan]</text>
+    <text x="28" y="184">+ heuristic(u, target) [d / v_max]</text>
+    <text x="28" y="198">+ snap_to_nearest(lat, lon)</text>
+    <text x="28" y="210">+ to_dict() / from_dict()</text>
+  </g>
+
+  <!-- AlgorithmResult -->
+  <rect x="315" y="20" width="235" height="150" fill="#F8FAFC" stroke="#0F766E" stroke-width="1.6"/>
+  <rect x="315" y="20" width="235" height="28" fill="#0F766E"/>
+  <text x="432" y="38" font-family="Times New Roman, serif" font-size="12" font-weight="700" fill="#FFFFFF" text-anchor="middle">&lt;&lt;dataclass&gt;&gt; AlgorithmResult</text>
+  <g font-family="Consolas, monospace" font-size="9.2" fill="#0F172A">
+    <text x="323" y="64">+ path: List[Any]</text>
+    <text x="323" y="78">+ cost: float</text>
+    <text x="323" y="92">+ nodes_expanded: int</text>
+    <text x="323" y="106">+ edges_relaxed: int</text>
+    <text x="323" y="120">+ runtime_ms: float</text>
+    <text x="323" y="134">+ events: List[Dict[str, Any]]</text>
+    <text x="323" y="148">+ has_negative_cycle: bool</text>
+    <text x="323" y="162">+ distances / visited_order</text>
+  </g>
+
+  <!-- Routing Algorithms Module -->
+  <rect x="580" y="20" width="240" height="130" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="1.6"/>
+  <rect x="580" y="20" width="240" height="28" fill="#1D4ED8"/>
+  <text x="700" y="38" font-family="Times New Roman, serif" font-size="12" font-weight="700" fill="#FFFFFF" text-anchor="middle">algorithms.* (Pure Python)</text>
+  <g font-family="Consolas, monospace" font-size="9.2" fill="#0F172A">
+    <text x="588" y="64">+ dijkstra(G, s, t, max_events)</text>
+    <text x="588" y="80">+ astar(G, s, t, heuristic_func)</text>
+    <text x="588" y="96">+ bellman_ford(G, s, t)</text>
+    <text x="588" y="114" fill="#475569">Uses heapq &amp; math only</text>
+    <text x="588" y="128" fill="#475569">Emits step logs for UI replay</text>
+    <text x="588" y="142" fill="#475569">Zero NetworkX routing calls</text>
+  </g>
+
+  <!-- Dispatch Engine & Dataclasses -->
+  <rect x="20" y="245" width="295" height="142" fill="#FFFBEB" stroke="#B45309" stroke-width="1.6"/>
+  <rect x="20" y="245" width="295" height="28" fill="#B45309"/>
+  <text x="167" y="263" font-family="Times New Roman, serif" font-size="12" font-weight="700" fill="#FFFFFF" text-anchor="middle">dispatch_engine &amp; DispatchResult</text>
+  <g font-family="Consolas, monospace" font-size="9.2" fill="#0F172A">
+    <text x="28" y="288">+ dispatch_emergency_call(G, lat, lon, λ)</text>
+    <text x="28" y="304">+ incident_node: Any</text>
+    <text x="28" y="318">+ ranked_ambulances: List[Dict]</text>
+    <text x="28" y="332">+ ranked_hospitals: List[HospitalScore]</text>
+    <text x="28" y="346">+ leg1_path / leg2_path / total_mission_s</text>
+    <text x="28" y="360">+ dijkstra_forward_result: AlgorithmResult</text>
+    <text x="28" y="374">+ astar_forward_result: AlgorithmResult</text>
+  </g>
+
+  <!-- HospitalScore -->
+  <rect x="340" y="245" width="225" height="142" fill="#F8FAFC" stroke="#64748B" stroke-width="1.5"/>
+  <rect x="340" y="245" width="225" height="28" fill="#475569"/>
+  <text x="452" y="263" font-family="Times New Roman, serif" font-size="12" font-weight="700" fill="#FFFFFF" text-anchor="middle">&lt;&lt;dataclass&gt;&gt; HospitalScore</text>
+  <g font-family="Consolas, monospace" font-size="9.2" fill="#0F172A">
+    <text x="348" y="288">+ hospital_id / name / node_id</text>
+    <text x="348" y="303">+ travel_time_s: float</text>
+    <text x="348" y="318">+ beds_free / beds_total / occupancy</text>
+    <text x="348" y="333">+ specialty_match: bool</text>
+    <text x="348" y="348">+ unavailability_penalty: float</text>
+    <text x="348" y="363">+ total_score: float</text>
+    <text x="348" y="378">+ path / astar_stats</text>
+  </g>
+
+  <!-- Benchmark & FastAPI Layer -->
+  <rect x="590" y="245" width="230" height="142" fill="#F0FDF4" stroke="#15803D" stroke-width="1.6"/>
+  <rect x="590" y="245" width="230" height="28" fill="#15803D"/>
+  <text x="705" y="263" font-family="Times New Roman, serif" font-size="12" font-weight="700" fill="#FFFFFF" text-anchor="middle">Benchmark &amp; FastAPI (app.py)</text>
+  <g font-family="Consolas, monospace" font-size="9.2" fill="#0F172A">
+    <text x="598" y="288">+ run_benchmark(G, N=300, bf=25)</text>
+    <text x="598" y="303">+ BenchmarkSummary / MetricStats</text>
+    <text x="598" y="318">+ GET  /api/toy-graph, /city-graph</text>
+    <text x="598" y="333">+ POST /api/run-toy, /api/dispatch</text>
+    <text x="598" y="348">+ POST /api/benchmark</text>
+    <text x="598" y="363">+ POST /api/run-negative</text>
+    <text x="598" y="378">+ sanitize_json(obj) [inf-safe]</text>
+  </g>
+
+  <!-- Relationship Connectors -->
+  <line x1="580" y1="85" x2="550" y2="85" stroke="#1D4ED8" stroke-width="1.5" marker-end="url(#uml-open)"/>
+  <line x1="285" y1="85" x2="315" y2="85" stroke="#334155" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <line x1="150" y1="215" x2="150" y2="245" stroke="#334155" stroke-width="1.5" marker-end="url(#uml-arrow)"/>
+  <line x1="315" y1="316" x2="340" y2="316" stroke="#334155" stroke-width="1.5" marker-end="url(#uml-arrow)"/>
+  <line x1="432" y1="170" x2="260" y2="245" stroke="#0F766E" stroke-width="1.4" stroke-dasharray="4 3" marker-end="url(#uml-open)"/>
+  <line x1="705" y1="150" x2="705" y2="245" stroke="#1D4ED8" stroke-width="1.5" marker-end="url(#uml-arrow)"/>
+</svg>
+""".strip()
+
+
+def svg_dfd_level1() -> str:
+    """Return Level-1 Data Flow Diagram SVG showing end-to-end data stores & processes."""
+    return """
+<svg viewBox="0 0 840 215" width="100%" xmlns="http://www.w3.org/2000/svg" style="background:#FFFFFF;border:1px solid #94A3B8;border-radius:4px;">
+  <defs>
+    <marker id="dfd-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 9 5 L 0 9 z" fill="#1E293B"/>
+    </marker>
+  </defs>
+
+  <!-- External Entity: User / Evaluator -->
+  <rect x="18" y="72" width="128" height="68" fill="#EFF6FF" stroke="#1E3A8A" stroke-width="1.8"/>
+  <text x="82" y="98" font-family="Times New Roman, serif" font-size="11.5" font-weight="700" fill="#1E3A8A" text-anchor="middle">Dispatcher /</text>
+  <text x="82" y="114" font-family="Times New Roman, serif" font-size="11.5" font-weight="700" fill="#1E3A8A" text-anchor="middle">Evaluator UI</text>
+  <text x="82" y="130" font-family="Consolas, monospace" font-size="8.5" fill="#475569" text-anchor="middle">(Leaflet + Chart.js)</text>
+
+  <!-- Arrows 1.0 <-> User -->
+  <line x1="146" y1="92" x2="212" y2="92" stroke="#1E293B" stroke-width="1.5" marker-end="url(#dfd-arr)"/>
+  <text x="179" y="86" font-family="Times New Roman, serif" font-size="8.5" fill="#334155" text-anchor="middle">Click (lat,lon), λ</text>
+  <line x1="212" y1="122" x2="146" y2="122" stroke="#1E293B" stroke-width="1.5" marker-end="url(#dfd-arr)"/>
+  <text x="179" y="136" font-family="Times New Roman, serif" font-size="8.5" fill="#334155" text-anchor="middle">JSON Route + Logs</text>
+
+  <!-- Process 1.0 FastAPI Gateway -->
+  <rect x="215" y="64" width="142" height="84" rx="14" fill="#F8FAFC" stroke="#0F766E" stroke-width="1.8"/>
+  <text x="286" y="88" font-family="Times New Roman, serif" font-size="11" font-weight="700" fill="#0F766E" text-anchor="middle">1.0 FastAPI REST</text>
+  <text x="286" y="104" font-family="Times New Roman, serif" font-size="11" font-weight="700" fill="#0F766E" text-anchor="middle">API Router</text>
+  <text x="286" y="122" font-family="Consolas, monospace" font-size="8.5" fill="#475569" text-anchor="middle">/api/dispatch</text>
+  <text x="286" y="136" font-family="Consolas, monospace" font-size="8.5" fill="#475569" text-anchor="middle">/api/benchmark</text>
+
+  <!-- Data Store D1: JSON Cache (top middle) -->
+  <line x1="400" y1="16" x2="600" y2="16" stroke="#475569" stroke-width="1.5"/>
+  <line x1="400" y1="46" x2="600" y2="46" stroke="#475569" stroke-width="1.5"/>
+  <line x1="400" y1="16" x2="400" y2="46" stroke="#475569" stroke-width="1.5"/>
+  <text x="500" y="35" font-family="Consolas, monospace" font-size="9" font-weight="700" fill="#334155" text-anchor="middle">D1 | city_graph_thiruvananthapuram.json</text>
+
+  <!-- Arrow Process 1 -> Process 2 -->
+  <line x1="357" y1="106" x2="425" y2="106" stroke="#1E293B" stroke-width="1.5" marker-end="url(#dfd-arr)"/>
+  <text x="391" y="99" font-family="Times New Roman, serif" font-size="8.5" fill="#334155" text-anchor="middle">Incident G</text>
+
+  <!-- Process 2.0 Routing & Dispatch Engine -->
+  <rect x="428" y="64" width="164" height="84" rx="14" fill="#FFFBEB" stroke="#B45309" stroke-width="1.8"/>
+  <text x="510" y="88" font-family="Times New Roman, serif" font-size="11" font-weight="700" fill="#B45309" text-anchor="middle">2.0 Shortest-Path</text>
+  <text x="510" y="104" font-family="Times New Roman, serif" font-size="11" font-weight="700" fill="#B45309" text-anchor="middle">&amp; Dispatch Engine</text>
+  <text x="510" y="122" font-family="Times New Roman, serif" font-size="9" fill="#334155" text-anchor="middle">Rev Dijkstra | A* | BF</text>
+  <text x="510" y="136" font-family="Times New Roman, serif" font-size="9" fill="#334155" text-anchor="middle">Multi-Criteria Score(h)</text>
+
+  <!-- Arrow D1 -> Process 2 -->
+  <line x1="510" y1="46" x2="510" y2="62" stroke="#1E293B" stroke-width="1.5" marker-end="url(#dfd-arr)"/>
+
+  <!-- Arrow Process 2 -> Process 3 -->
+  <line x1="592" y1="106" x2="652" y2="106" stroke="#1E293B" stroke-width="1.5" marker-end="url(#dfd-arr)"/>
+  <text x="622" y="99" font-family="Times New Roman, serif" font-size="8.5" fill="#334155" text-anchor="middle">Logs</text>
+
+  <!-- Process 3.0 Event Sanitizer & Serializer -->
+  <rect x="655" y="64" width="164" height="84" rx="14" fill="#F0FDF4" stroke="#15803D" stroke-width="1.8"/>
+  <text x="737" y="88" font-family="Times New Roman, serif" font-size="11" font-weight="700" fill="#15803D" text-anchor="middle">3.0 Telemetry &amp;</text>
+  <text x="737" y="104" font-family="Times New Roman, serif" font-size="11" font-weight="700" fill="#15803D" text-anchor="middle">Benchmark Audit</text>
+  <text x="737" y="122" font-family="Consolas, monospace" font-size="8.5" fill="#334155" text-anchor="middle">sanitize_json()</text>
+  <text x="737" y="136" font-family="Times New Roman, serif" font-size="9" fill="#334155" text-anchor="middle">Cost Equality &amp; Frontiers</text>
+
+  <!-- Data Store D2: Toy / Negative Topologies (bottom) -->
+  <line x1="360" y1="170" x2="640" y2="170" stroke="#475569" stroke-width="1.5"/>
+  <line x1="360" y1="198" x2="640" y2="198" stroke="#475569" stroke-width="1.5"/>
+  <line x1="360" y1="170" x2="360" y2="198" stroke="#475569" stroke-width="1.5"/>
+  <text x="500" y="188" font-family="Consolas, monospace" font-size="9" font-weight="700" fill="#334155" text-anchor="middle">D2 | toy_graph &amp; negative_credit/cycle topologies</text>
+  <line x1="510" y1="170" x2="510" y2="150" stroke="#1E293B" stroke-width="1.5" marker-end="url(#dfd-arr)"/>
+</svg>
+""".strip()
