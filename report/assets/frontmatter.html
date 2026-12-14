@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<style>
+
+@page {
+  size: A4 portrait;
+  margin: 26mm 18mm 23mm 18mm;
+}
+* { box-sizing: border-box; }
+html, body {
+  margin: 0;
+  padding: 0;
+  font-family: "Times New Roman", Times, serif;
+  font-size: 12pt;
+  line-height: 1.55;
+  color: #000000;
+  background: #FFFFFF;
+}
+.page-start {
+  page-break-before: always;
+  break-before: page;
+}
+h1.chapter-title {
+  text-align: center;
+  font-size: 14pt;
+  font-weight: 700;
+  text-transform: uppercase;
+  margin: 0 0 14pt 0;
+  line-height: 1.5;
+  page-break-after: avoid;
+}
+h2.sec-title {
+  font-size: 12pt;
+  font-weight: 700;
+  margin: 14pt 0 6pt 0;
+  text-align: left;
+  page-break-after: avoid;
+}
+h3.subsec-title {
+  font-size: 12pt;
+  font-weight: 700;
+  font-style: italic;
+  margin: 10pt 0 4pt 0;
+  text-align: left;
+  page-break-after: avoid;
+}
+p {
+  margin: 0 0 8pt 0;
+  text-align: justify;
+}
+ul, ol {
+  margin: 4pt 0 10pt 0;
+  padding-left: 20pt;
+}
+li {
+  margin-bottom: 4pt;
+  text-align: justify;
+}
+.center-text { text-align: center; }
+
+/* Standard Academic Tables */
+table.tpl-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 10pt 0 12pt 0;
+  font-size: 11pt;
+  line-height: 1.35;
+}
+table.tpl-table th, table.tpl-table td {
+  border: 0.75pt solid #475569;
+  padding: 5pt 6pt;
+  vertical-align: middle;
+}
+table.tpl-table th {
+  background: #E2E8F0;
+  font-weight: 700;
+  text-align: center;
+}
+table.tpl-table tr {
+  page-break-inside: avoid;
+  break-inside: avoid;
+}
+table.tpl-table thead {
+  display: table-header-group;
+}
+
+/* Template Borderless Gray-Header Tables (LOF, LOT, LOA) */
+table.tpl-list-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 8pt 0;
+  font-size: 10.6pt;
+  line-height: 1.28;
+}
+table.tpl-list-table th {
+  background: #D9D9D9;
+  font-weight: 700;
+  padding: 3.5pt 6pt;
+  border: none;
+  text-align: left;
+}
+table.tpl-list-table td {
+  padding: 2.5pt 6pt;
+  border: none;
+  vertical-align: top;
+}
+table.tpl-list-table th.num, table.tpl-list-table td.num {
+  text-align: center;
+  width: 82pt;
+}
+table.tpl-list-table th.col-id, table.tpl-list-table td.col-id {
+  width: 92pt;
+  text-align: left;
+}
+
+/* Table of Contents Dot Leaders */
+.toc-row {
+  display: flex;
+  align-items: baseline;
+  margin: 3.5pt 0;
+  font-size: 11.5pt;
+  line-height: 1.4;
+  page-break-inside: avoid;
+}
+.toc-row.toc-bold {
+  font-weight: 700;
+  margin-top: 5pt;
+}
+.toc-row.toc-chap-num {
+  page-break-after: avoid;
+  break-after: avoid;
+}
+.toc-row.toc-sub {
+  padding-left: 14pt;
+  font-weight: 400;
+}
+.toc-title {
+  flex: 0 1 auto;
+}
+.toc-dots {
+  flex: 1 1 auto;
+  border-bottom: 1.2pt dotted #000000;
+  margin: 0 5pt;
+  height: 0.7em;
+}
+.toc-pg {
+  flex: 0 0 auto;
+  min-width: 18pt;
+  text-align: right;
+  font-weight: inherit;
+}
+
+/* Signature block on Certificate / Declaration */
+.sig-wrap {
+  margin-top: 26pt;
+  text-align: center;
+  page-break-inside: avoid;
+}
+.sig-name {
+  font-weight: 700;
+  font-size: 12pt;
+}
+.sig-line {
+  font-size: 11.5pt;
+  line-height: 1.4;
+}
+
+/* Figures, Equations & Code */
+figure.rep-fig {
+  margin: 10pt 0 12pt 0;
+  text-align: center;
+  page-break-inside: avoid;
+  break-inside: avoid;
+}
+figure.rep-fig img {
+  max-width: 100%;
+  height: auto;
+  border: 0.75pt solid #CBD5E1;
+}
+figcaption {
+  margin-top: 5pt;
+  font-size: 11pt;
+  font-weight: 700;
+  text-align: center;
+}
+.table-caption {
+  font-size: 11.5pt;
+  font-weight: 700;
+  text-align: center;
+  margin: 10pt 0 4pt 0;
+  page-break-after: avoid;
+}
+.formula-box {
+  background: #F8FAFC;
+  border: 0.75pt solid #94A3B8;
+  border-left: 3pt solid #1E3A8A;
+  padding: 7pt 10pt;
+  margin: 8pt 0;
+  text-align: center;
+  font-size: 11.5pt;
+  page-break-inside: avoid;
+}
+.callout-note {
+  background: #F8FAFC;
+  border: 0.75pt solid #CBD5E1;
+  border-left: 3pt solid #0F766E;
+  padding: 7pt 10pt;
+  margin: 8pt 0;
+  font-size: 11pt;
+  page-break-inside: avoid;
+}
+.req-block {
+  margin: 6pt 0 8pt 0;
+  page-break-inside: avoid;
+}
+.req-title {
+  font-weight: 700;
+  margin-bottom: 2pt;
+}
+pre.code-block {
+  font-family: Consolas, "Courier New", monospace;
+  font-size: 7.8pt;
+  line-height: 1.28;
+  background: #F8FAFC;
+  border: 0.75pt solid #CBD5E1;
+  padding: 7pt 8pt;
+  margin: 6pt 0 10pt 0;
+  white-space: pre-wrap;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+}
+code {
+  font-family: Consolas, "Courier New", monospace;
+  font-size: 9.8pt;
+  background: #F1F5F9;
+  padding: 0.5pt 2.5pt;
+  border-radius: 2pt;
+}
+.keep-together {
+  page-break-inside: avoid;
+  break-inside: avoid;
+}
+.marker-anchor {
+  display: block;
+  height: 1.5pt;
+  margin: 0;
+  padding: 0;
+  font-size: 1pt;
+  color: #FFFFFF;
+  line-height: 1pt;
+}
+
+.cert-dept {
+  text-align: center;
+  font-size: 12pt;
+  text-transform: uppercase;
+  margin-top: 2pt;
+}
+.cert-college {
+  text-align: center;
+  font-size: 13.5pt;
+  font-weight: 700;
+  text-transform: uppercase;
+  margin-bottom: 8pt;
+}
+.cert-seal {
+  display: block;
+  margin: 8pt auto 12pt auto;
+  width: 36mm;
+  height: auto;
+}
+</style>
+</head>
+<body>
+
+<!-- PAGE ii: CERTIFICATE -->
+<div class="cert-dept">DEPARTMENT OF COMPUTER SCIENCE AND ENGINEERING (ARTIFICIAL INTELLIGENCE)</div>
+<div class="cert-college">PROVIDENCE COLLEGE OF ENGINEERING, CHENGANNUR</div>
+<img class="cert-seal" src="data:image/jpeg;base64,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537ytpJJKf/X9VSSSSUpJJJJSkkkklKSSSSUpJJJJSkkkklKSSSSUpJJJJSkkkklKSSSSU//0PVUkkklKSSSSUpJJJJSkkkklKSSSSUpJJJJSkkkklKSSSSUpJJJJSkkkklP/9kA/9sAQwAIBgYHBgUIBwcHCQkICgwUDQwLCwwZEhMPFB0aHx4dGhwcICQuJyAiLCMcHCg3KSwwMTQ0NB8nOT04MjwuMzQy/9sAQwEJCQkMCwwYDQ0YMiEcITIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIy/8AAEQgBLAEsAwEiAAIRAQMRAf/EAB8AAAEFAQEBAQEBAAAAAAAAAAABAgMEBQYHCAkKC//EALUQAAIBAwMCBAMFBQQEAAABfQECAwAEEQUSITFBBhNRYQcicRQygZGhCCNCscEVUtHwJDNicoIJChYXGBkaJSYnKCkqNDU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6g4SFhoeIiYqSk5SVlpeYmZqio6Slpqeoqaqys7S1tre4ubrCw8TFxsfIycrS09TV1tfY2drh4uPk5ebn6Onq8fLz9PX29/j5+v/EAB8BAAMBAQEBAQEBAQEAAAAAAAABAgMEBQYHCAkKC//EALURAAIBAgQEAwQHBQQEAAECdwABAgMRBAUhMQYSQVEHYXETIjKBCBRCkaGxwQkjM1LwFWJy0QoWJDThJfEXGBkaJicoKSo1Njc4OTpDREVGR0hJSlNUVVZXWFlaY2RlZmdoaWpzdHV2d3h5eoKDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uLj5OXm5+jp6vLz9PX29/j5+v/aAAwDAQACEQMRAD8A9/ooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAoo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J7ZraWCOS3ZdjROgKlfQjpj2oA898E2t/wCE/Gl54Pjv21DQ1she2RkO6SzBfb5TH0OSR7DjvVjwIwPjnx8AQcajD3/6ZCuz0/StP0qJotOsba0RjllgiVAT7460lvpGm2k8k1tp9rDLICHeOFVZs9ckDmgDzKPwrc6zFqPiDw7cpZ+JdP1m+WCb+C4TzmzDL6qe2elb/wAOtYk1+88R6lNYzWNy91FFcW0ww0UqQIrD3Geh9K7Gz02x08OLKzt7YOcv5MYTcfU461MsESPI6xIrSkGRgoBfAwM+vHFAHlXgPyhceKLptfkslh8TXDPbh02SDcvBBG75unBrS+IOmQ3k114g0bVv7M8S+HrfeZWYBJIiC/luDwVPOD612aeGtBjnWdNF05ZkYOsgtUDBgcgg4znPepbrQ9JvrxLy70yzuLlAAs0sCs4A6ckZoA5jV7TT/HPhLRrLWWk0/UNRgS8tWQ7ZLedUDZX3G48emam+HGq6tqXh65h1mZLm606+lsftiD5bpYyAJB+oPuDXS6hpen6rEsWo2NtdxqdyrPEHCn1GehqeC3htYEgt4Y4YYxhI41Cqo9AB0oAkooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooA//Z" alt="Providence College Seal" />
+<h1 class="chapter-title" style="margin-bottom:14pt;">CERTIFICATE</h1>
+
+<p>
+  Certified that the report entitled &lsquo;<strong>EMERGENCY AMBULANCE ROUTING SYSTEM</strong>&rsquo; is the report of the project completed under our guidance by the following students of Fifth Semester, B.Tech Degree in Computer Science &amp; Engineering (Artificial Intelligence) during the academic year <strong>2026&ndash;2027</strong> in partial fulfillment of the requirements for the course <strong>PBCAT504 &ndash; ADVANCED GRAPH ALGORITHM</strong>, prescribed by APJ Abdul Kalam Technological University, Kerala.
+</p>
+
+<table style="margin:14pt auto 16pt auto;border-collapse:collapse;font-size:12pt;font-weight:700;">
+  <tr><td style="text-align:left;min-width:52mm;padding:2pt 4pt;">Aaron Alex Mathew</td><td style="text-align:center;width:12mm;">-</td><td style="text-align:left;padding:2pt 4pt;">PRC24CA001</td></tr>
+<tr><td style="text-align:left;min-width:52mm;padding:2pt 4pt;">Anna Alice John</td><td style="text-align:center;width:12mm;">-</td><td style="text-align:left;padding:2pt 4pt;">PRC24CA020</td></tr>
+<tr><td style="text-align:left;min-width:52mm;padding:2pt 4pt;">Keril Elizabeth Biju</td><td style="text-align:center;width:12mm;">-</td><td style="text-align:left;padding:2pt 4pt;">PRC24CA039</td></tr>
+<tr><td style="text-align:left;min-width:52mm;padding:2pt 4pt;">Saniya M Philip</td><td style="text-align:center;width:12mm;">-</td><td style="text-align:left;padding:2pt 4pt;">PRC24CA049</td></tr>
+<tr><td style="text-align:left;min-width:52mm;padding:2pt 4pt;">Subnamol B</td><td style="text-align:center;width:12mm;">-</td><td style="text-align:left;padding:2pt 4pt;">PRC24CA055</td></tr>
+</table>
+
+<div class="sig-wrap">
+  <div class="sig-name">Dr. Remya R</div>
+  <div class="sig-line">Project Guide &amp; Head of the Department</div>
+  <div class="sig-line">Dept. of Computer Science &amp; Engineering (Artificial Intelligence)</div>
+  <div class="sig-line">Providence College of Engineering</div>
+  <div class="sig-line">Chengannur</div>
+</div>
+
+<!-- PAGE iii: DECLARATION -->
+<div class="page-start"></div>
+<h1 class="chapter-title">DECLARATION</h1>
+
+<p>
+  We, hereby declare that, this project report entitled &lsquo;<strong>EMERGENCY AMBULANCE ROUTING SYSTEM</strong>&rsquo; submitted for the partial fulfilment of the requirements for the course <strong>PBCAT504 &ndash; Advanced Graph Algorithm</strong>, prescribed by APJ Abdul Kalam Technological University, Kerala, is the bonafide work of ours carried out under the supervision of <strong>Dr. Remya R, Head of the Department, Department of Computer Science and Engineering (Artificial Intelligence)</strong>. We declare that, to the best of our knowledge, the work reported herein does not form part of any other project report or dissertation on the basis of which a degree or award was conferred on an earlier occasion to any other candidate. The content of this report is not being presented by any other student to this or any other University for the award of a degree.
+</p>
+
+<table class="tpl-table" style="margin-top:12pt;">
+  <thead>
+    <tr>
+      <th style="width:36pt;">Sl. No.</th>
+      <th>Name of Student</th>
+      <th style="width:92pt;">Register Number</th>
+      <th style="width:110pt;">Signature</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td style="text-align:center;">1</td><td>Aaron Alex Mathew</td><td style="text-align:center;">PRC24CA001</td><td style="min-width:34mm;">&nbsp;</td></tr>
+<tr><td style="text-align:center;">2</td><td>Anna Alice John</td><td style="text-align:center;">PRC24CA020</td><td style="min-width:34mm;">&nbsp;</td></tr>
+<tr><td style="text-align:center;">3</td><td>Keril Elizabeth Biju</td><td style="text-align:center;">PRC24CA039</td><td style="min-width:34mm;">&nbsp;</td></tr>
+<tr><td style="text-align:center;">4</td><td>Saniya M Philip</td><td style="text-align:center;">PRC24CA049</td><td style="min-width:34mm;">&nbsp;</td></tr>
+<tr><td style="text-align:center;">5</td><td>Subnamol B</td><td style="text-align:center;">PRC24CA055</td><td style="min-width:34mm;">&nbsp;</td></tr>
+  </tbody>
+</table>
+
+<div class="sig-wrap" style="margin-top:18pt;">
+  <div class="sig-name">Dr. Remya R</div>
+  <div class="sig-line">Project Guide &amp; Head of the Department</div>
+  <div class="sig-line">Dept. of Computer Science &amp; Engineering (Artificial Intelligence)</div>
+  <div class="sig-line">Providence College of Engineering</div>
+  <div class="sig-line">Chengannur</div>
+</div>
+<div style="text-align:right;margin-top:18pt;font-size:12pt;">Date: 31/10/2026</div>
+
+<!-- PAGE iv: COURSE OUTCOMES & CO-PO MAPPING -->
+<div class="page-start"></div>
+<div style="font-size:12.5pt;font-weight:700;text-align:center;margin-bottom:8pt;">PBCAT504 ADVANCED GRAPH ALGORITHM</div>
+<div style="font-size:11.5pt;font-weight:700;margin-bottom:4pt;">COURSE OUTCOMES (COs)</div>
+<p style="margin-bottom:4pt;font-size:11pt;">At the end of the course students should be able to:</p>
+
+<table class="tpl-table" style="font-size:10pt;margin-top:4pt;">
+  <thead>
+    <tr>
+      <th style="width:44pt;">CO</th>
+      <th>Course Outcome</th>
+      <th style="width:66pt;">Bloom&rsquo;s Knowledge Level (KL)</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td style="text-align:center;font-weight:700;width:44pt;">CO1</td><td style="text-align:left;">Explain fundamental graph concepts and algorithms to analyse and solve problems involving paths, cycles, trees, and network optimization.</td><td style="text-align:center;font-weight:700;width:62pt;">K3</td></tr>
+<tr><td style="text-align:center;font-weight:700;width:44pt;">CO2</td><td style="text-align:left;">Illustrate matching and covering problems in graphs using algorithms and theorems, including Hall&#x27;s Condition, the Min-Max Theorem, and the Hungarian Algorithm.</td><td style="text-align:center;font-weight:700;width:62pt;">K3</td></tr>
+<tr><td style="text-align:center;font-weight:700;width:44pt;">CO3</td><td style="text-align:left;">Apply connectivity and paths including Network Flow Ford-Fulkerson Labeling Algorithm, Max-Flow Min-cut Theorem, Menger&#x27;s Proof using Max-Flow Min-Cut Theorem.</td><td style="text-align:center;font-weight:700;width:62pt;">K3</td></tr>
+<tr><td style="text-align:center;font-weight:700;width:44pt;">CO4</td><td style="text-align:left;">Illustrate Vertex Coloring and Upper Bounds, Brooks’ Theorem and Color-Critical Graphs, Counting Proper Colorings.</td><td style="text-align:center;font-weight:700;width:62pt;">K3</td></tr>
+<tr><td style="text-align:center;font-weight:700;width:44pt;">CO5</td><td style="text-align:left;">Apply concepts of planar graphs, including Kuratowski&#x27;s and Wagner&#x27;s theorems, to analyze graph planarity and edge-coloring, while solving complex problems related to Hamiltonian graphs, the Traveling Salesman Problem, and dominating sets.</td><td style="text-align:center;font-weight:700;width:62pt;">K3</td></tr>
+  </tbody>
+</table>
+<div style="font-style:italic;font-size:9.8pt;margin-bottom:10pt;">
+  Note: K1- Remember, K2- Understand, K3- Apply, K4- Analyse, K5- Evaluate, K6- Create
+</div>
+
+<div style="font-size:11.5pt;font-weight:700;margin-bottom:4pt;">CO-PO Mapping Table:</div>
+<table class="tpl-table" style="font-size:9.8pt;margin-top:4pt;">
+  <thead>
+    <tr>
+      <th></th>
+      <th>PO1</th><th>PO2</th><th>PO3</th><th>PO4</th><th>PO5</th><th>PO6</th><th>PO7</th><th>PO8</th><th>PO9</th><th>PO10</th><th>PO11</th><th>PO12</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td style='text-align:center;font-weight:700;'>CO1</td><td style='text-align:center;'>3</td><td style='text-align:center;'>3</td><td style='text-align:center;'>3</td><td style='text-align:center;'></td><td style='text-align:center;'></td><td style='text-align:center;'></td><td style='text-align:center;'></td><td style='text-align:center;'></td><td style='text-align:center;'></td><td style='text-align:center;'></td><td style='text-align:center;'></td><td style='text-align:center;'>3</td></tr>
+<tr><td style='text-align:center;font-weight:700;'>CO2</td><td style='text-align:center;'>3</td><td style='text-align:center;'>3</td><td style='text-align:center;'>3</td><td style='text-align:center;'></td><td style='text-align:center;'></td><td style='text-align:center;'></td><td style='text-align:center;'></td><td style='text-align:center;'></td><td style='text-align:center;'></td><td style='text-align:center;'></td><td style='text-align:center;'></td><td style='text-align:center;'>3</td></tr>
+<tr><td style='text-align:center;font-weight:700;'>CO3</td><td style='text-align:center;'>3</td><td style='text-align:center;'>3</td><td style='text-align:center;'>3</td><td style='text-align:center;'></td><td style='text-align:center;'></td><td style='text-align:center;'></td><td style='text-align:center;'></td><td style='text-align:center;'></td><td style='text-align:center;'></td><td style='text-align:center;'></td><td style='text-align:center;'></td><td style='text-align:center;'>3</td></tr>
+<tr><td style='text-align:center;font-weight:700;'>CO4</td><td style='text-align:center;'>3</td><td style='text-align:center;'>3</td><td style='text-align:center;'>3</td><td style='text-align:center;'></td><td style='text-align:center;'></td><td style='text-align:center;'></td><td style='text-align:center;'></td><td style='text-align:center;'></td><td style='text-align:center;'></td><td style='text-align:center;'></td><td style='text-align:center;'></td><td style='text-align:center;'>3</td></tr>
+<tr><td style='text-align:center;font-weight:700;'>CO5</td><td style='text-align:center;'>3</td><td style='text-align:center;'>3</td><td style='text-align:center;'>3</td><td style='text-align:center;'></td><td style='text-align:center;'></td><td style='text-align:center;'></td><td style='text-align:center;'></td><td style='text-align:center;'></td><td style='text-align:center;'></td><td style='text-align:center;'></td><td style='text-align:center;'></td><td style='text-align:center;'>3</td></tr>
+  </tbody>
+</table>
+<div style="font-style:italic;font-size:9.8pt;margin-bottom:10pt;">
+  Note: 1: Slight (Low), 2: Moderate (Medium), 3: Substantial (High), -: No Correlation
+</div>
+<div class="callout-note" style="font-size:10pt;">
+  <strong>Project Syllabus Alignment (PBCAT504, Project-Based Learning &mdash; 30 CIE Marks):</strong> This implementation directly operationalizes <strong>CO1</strong> (paths, directed cycles, negative-weight cycle detection, and shortest-path network optimization) and <strong>CO3</strong> (graph connectivity and Strongly Connected Component extraction via Tarjan&rsquo;s DFS algorithm) in an interactive emergency ambulance routing domain.
+</div>
+
+<!-- PAGE v: ABSTRACT -->
+<div class="page-start"></div>
+<span class="marker-anchor">@@FM_MARK:ABSTRACT@@</span>
+<h1 class="chapter-title">ABSTRACT</h1>
+<p>
+  In time-critical medical emergencies, every delayed second increases clinical morbidity and mortality. An Emergency Medical Services (EMS) dispatcher must resolve three tightly coupled graph-algorithmic decisions upon receiving an emergency call: identifying the ambulance that can reach the incident scene earliest across a directed one-way and two-way road network, selecting the optimal receiving hospital considering both transit delay and emergency ward availability, and computing minimum-time routes rather than naive Euclidean or shortest-distance paths. The <strong>Emergency Ambulance Routing System</strong> fulfills the KTU B.Tech S5 <em>PBCAT504 &ndash; Advanced Graph Algorithm</em> curriculum by implementing Dijkstra&rsquo;s algorithm (<code>heapq</code>, O((V+E) log V)), A* search with an admissible spatial heuristic (<em>f = g + h</em>), and the Bellman-Ford algorithm ((V&minus;1) relaxation passes plus V-th verification pass, O(VE)) strictly from scratch in pure Python.
+</p>
+<p>
+  To ensure total pairwise reachability, road topologies are extracted to their largest Strongly Connected Component (SCC) via Tarjan&rsquo;s algorithm, yielding a verified 238-intersection, 699-directed-edge benchmark network in offline fallback mode. A single Dijkstra traversal on the reversed graph ranks all K&nbsp;=&nbsp;8 synthetic ambulances simultaneously, while A* evaluates candidate hospitals under the tunable multi-criteria score <code>score(h) = travel_time(h) + &lambda; &middot; unavailability_penalty(h)</code>. Empirical verification confirms 6/6 passing <code>pytest</code> checks, 100.0% path-cost equality across N&nbsp;=&nbsp;300 randomized queries, a 2.01&times; reduction in node expansions by A* (59.897 vs. 120.107 mean nodes), honest disclosure of Bellman-Ford&rsquo;s 15.8&times; O(VE) runtime overhead (N&nbsp;=&nbsp;25), and interactive visual proof of why Dijkstra fails while Bellman-Ford succeeds under negative-credit signal preemption and negative-weight cycles.
+</p>
+
+<!-- PAGES vi-vii: TABLE OF CONTENTS -->
+<div class="page-start"></div>
+<h1 class="chapter-title">TABLE OF CONTENTS</h1>
+<div class="toc-row toc-bold"><span class="toc-title">ABSTRACT</span><span class="toc-dots"></span><span class="toc-pg">v</span></div>
+<div class="toc-row toc-bold"><span class="toc-title">LIST OF FIGURES</span><span class="toc-dots"></span><span class="toc-pg">viii</span></div>
+<div class="toc-row toc-bold"><span class="toc-title">LIST OF TABLES</span><span class="toc-dots"></span><span class="toc-pg">ix</span></div>
+<div class="toc-row toc-bold"><span class="toc-title">LIST OF ABBREVIATIONS</span><span class="toc-dots"></span><span class="toc-pg">x</span></div>
+<div class="toc-row toc-bold toc-chap-num"><span class="toc-title">CHAPTER 1</span><span class="toc-dots"></span><span class="toc-pg">1</span></div>
+<div class="toc-row toc-bold"><span class="toc-title">INTRODUCTION</span><span class="toc-dots"></span><span class="toc-pg">1</span></div>
+<div class="toc-row toc-sub"><span class="toc-title">1.1 Background</span><span class="toc-dots"></span><span class="toc-pg">1</span></div>
+<div class="toc-row toc-sub"><span class="toc-title">1.2 Relevance</span><span class="toc-dots"></span><span class="toc-pg">1</span></div>
+<div class="toc-row toc-sub"><span class="toc-title">1.3 Baseline Comparison with Conventional Routing</span><span class="toc-dots"></span><span class="toc-pg">2</span></div>
+<div class="toc-row toc-bold toc-chap-num"><span class="toc-title">CHAPTER 2</span><span class="toc-dots"></span><span class="toc-pg">3</span></div>
+<div class="toc-row toc-bold"><span class="toc-title">AIM AND OBJECTIVES</span><span class="toc-dots"></span><span class="toc-pg">3</span></div>
+<div class="toc-row toc-sub"><span class="toc-title">2.1 Problem Statement and Objectives</span><span class="toc-dots"></span><span class="toc-pg">3</span></div>
+<div class="toc-row toc-sub"><span class="toc-title">2.2 Scope</span><span class="toc-dots"></span><span class="toc-pg">3</span></div>
+<div class="toc-row toc-bold toc-chap-num"><span class="toc-title">CHAPTER 3</span><span class="toc-dots"></span><span class="toc-pg">5</span></div>
+<div class="toc-row toc-bold"><span class="toc-title">SYSTEM ANALYSIS</span><span class="toc-dots"></span><span class="toc-pg">5</span></div>
+<div class="toc-row toc-sub"><span class="toc-title">3.1 Expected System Requirements</span><span class="toc-dots"></span><span class="toc-pg">5</span></div>
+<div class="toc-row toc-sub"><span class="toc-title">3.2 Feasibility Analysis</span><span class="toc-dots"></span><span class="toc-pg">6</span></div>
+<div class="toc-row toc-sub"><span class="toc-title">3.3 Software Requirements</span><span class="toc-dots"></span><span class="toc-pg">7</span></div>
+<div class="toc-row toc-sub"><span class="toc-title">3.4 Hardware Requirements</span><span class="toc-dots"></span><span class="toc-pg">7</span></div>
+<div class="toc-row toc-bold toc-chap-num"><span class="toc-title">CHAPTER 4</span><span class="toc-dots"></span><span class="toc-pg">8</span></div>
+<div class="toc-row toc-bold"><span class="toc-title">SYSTEM DESIGN</span><span class="toc-dots"></span><span class="toc-pg">8</span></div>
+<div class="toc-row toc-sub"><span class="toc-title">4.1 Architecture Diagram</span><span class="toc-dots"></span><span class="toc-pg">8</span></div>
+<div class="toc-row toc-sub"><span class="toc-title">4.2 Class Diagram</span><span class="toc-dots"></span><span class="toc-pg">8</span></div>
+<div class="toc-row toc-sub"><span class="toc-title">4.3 Data Flow &amp; Formal Mathematical Design</span><span class="toc-dots"></span><span class="toc-pg">9</span></div>
+<div class="toc-row toc-bold toc-chap-num"><span class="toc-title">CHAPTER 5</span><span class="toc-dots"></span><span class="toc-pg">13</span></div>
+<div class="toc-row toc-bold"><span class="toc-title">GRAPH &amp; DATA STORAGE DESIGN</span><span class="toc-dots"></span><span class="toc-pg">13</span></div>
+<div class="toc-row toc-sub"><span class="toc-title">5.1 Cached City Road-Network JSON Schema &amp; Synthetic Facility Datasets</span><span class="toc-dots"></span><span class="toc-pg">13</span></div>
+<div class="toc-row toc-sub"><span class="toc-title">5.2 In-Memory Adjacency-List &amp; Instrumentation Schemas</span><span class="toc-dots"></span><span class="toc-pg">14</span></div>
+<div class="toc-row toc-bold toc-chap-num"><span class="toc-title">CHAPTER 6</span><span class="toc-dots"></span><span class="toc-pg">15</span></div>
+<div class="toc-row toc-bold"><span class="toc-title">SYSTEM IMPLEMENTATION</span><span class="toc-dots"></span><span class="toc-pg">15</span></div>
+<div class="toc-row toc-sub"><span class="toc-title">6.1 Technologies and Methodologies Used</span><span class="toc-dots"></span><span class="toc-pg">15</span></div>
+<div class="toc-row toc-sub"><span class="toc-title">6.2 Core Modules</span><span class="toc-dots"></span><span class="toc-pg">16</span></div>
+<div class="toc-row toc-bold toc-chap-num"><span class="toc-title">CHAPTER 7</span><span class="toc-dots"></span><span class="toc-pg">17</span></div>
+<div class="toc-row toc-bold"><span class="toc-title">RESULTS</span><span class="toc-dots"></span><span class="toc-pg">17</span></div>
+<div class="toc-row toc-sub"><span class="toc-title">7.1 Automated Verification Suite (pytest)</span><span class="toc-dots"></span><span class="toc-pg">17</span></div>
+<div class="toc-row toc-sub"><span class="toc-title">7.2 Empirical 300-Query Performance Benchmark</span><span class="toc-dots"></span><span class="toc-pg">18</span></div>
+<div class="toc-row toc-sub"><span class="toc-title">7.3 Multi-Criteria Sensitivity (λ) &amp; Hospital Diversion</span><span class="toc-dots"></span><span class="toc-pg">19</span></div>
+<div class="toc-row toc-sub"><span class="toc-title">7.4 Interactive System Walkthrough Screenshots</span><span class="toc-dots"></span><span class="toc-pg">20</span></div>
+<div class="toc-row toc-bold toc-chap-num"><span class="toc-title">CHAPTER 8</span><span class="toc-dots"></span><span class="toc-pg">25</span></div>
+<div class="toc-row toc-bold"><span class="toc-title">CODE LISTING</span><span class="toc-dots"></span><span class="toc-pg">25</span></div>
+<div class="toc-row toc-sub"><span class="toc-title">8.1 Pure-Python Dijkstra Solver (algorithms/dijkstra.py)</span><span class="toc-dots"></span><span class="toc-pg">25</span></div>
+<div class="toc-row toc-sub"><span class="toc-title">8.2 Pure-Python A* Search Solver (algorithms/astar.py)</span><span class="toc-dots"></span><span class="toc-pg">27</span></div>
+<div class="toc-row toc-sub"><span class="toc-title">8.3 Pure-Python Bellman-Ford Solver (algorithms/bellman_ford.py)</span><span class="toc-dots"></span><span class="toc-pg">30</span></div>
+<div class="toc-row toc-sub"><span class="toc-title">8.4 Multi-Stage Dispatch Engine (dispatch/dispatch_engine.py)</span><span class="toc-dots"></span><span class="toc-pg">33</span></div>
+<div class="toc-row toc-bold toc-chap-num"><span class="toc-title">CHAPTER 9</span><span class="toc-dots"></span><span class="toc-pg">37</span></div>
+<div class="toc-row toc-bold"><span class="toc-title">CONCLUSION</span><span class="toc-dots"></span><span class="toc-pg">37</span></div>
+<div class="toc-row toc-sub"><span class="toc-title">9.1 Summary of Algorithmic &amp; System Outcomes</span><span class="toc-dots"></span><span class="toc-pg">37</span></div>
+<div class="toc-row toc-sub"><span class="toc-title">9.2 Explicit Modeling Assumptions &amp; Honest Disclosures</span><span class="toc-dots"></span><span class="toc-pg">37</span></div>
+<div class="toc-row toc-sub"><span class="toc-title">9.3 Future Enhancements</span><span class="toc-dots"></span><span class="toc-pg">37</span></div>
+<div class="toc-row toc-bold"><span class="toc-title">REFERENCES</span><span class="toc-dots"></span><span class="toc-pg">39</span></div>
+
+<!-- LIST OF FIGURES -->
+<div class="page-start"></div>
+<span class="marker-anchor">@@FM_MARK:LIST OF FIGURES@@</span>
+<h1 class="chapter-title">LIST OF FIGURES</h1>
+<table class="tpl-list-table">
+  <thead>
+    <tr>
+      <th class="col-id">Figure number</th>
+      <th>Figure Name</th>
+      <th class="num">Page Number</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td class="col-id">Figure 4.1</td><td>End-to-End 4-Stage Emergency Ambulance Dispatch Pipeline Architecture</td><td class="num">8</td></tr>
+<tr><td class="col-id">Figure 4.2</td><td>UML Class and Module Interaction Diagram of Core Backend Architecture</td><td class="num">9</td></tr>
+<tr><td class="col-id">Figure 4.3</td><td>Level-1 Data Flow Diagram Connecting Interactive UI, FastAPI Gateway, and Graph Engines</td><td class="num">9</td></tr>
+<tr><td class="col-id">Figure 4.4</td><td>Road Network Ingestion, Tarjan SCC Extraction, Facility Placement, and JSON Caching Pipeline</td><td class="num">9</td></tr>
+<tr><td class="col-id">Figure 4.5</td><td>Course-Specified 5-Node Ground-Truth Toy Road Graph (Expected Optimal S -&gt; P -&gt; I -&gt; H = 130.0 s)</td><td class="num">11</td></tr>
+<tr><td class="col-id">Figure 4.6</td><td>Synthetic Negative-Credit (Scenario A) and Negative-Cycle (Scenario B) Comparison Graphs</td><td class="num">12</td></tr>
+<tr><td class="col-id">Figure 7.1</td><td>Distribution of Nodes Expanded and Per-Query Search-Space Pruning Across N=300 Queries</td><td class="num">19</td></tr>
+<tr><td class="col-id">Figure 7.2</td><td>Wall-Clock Runtime Comparison Across Dijkstra, A*, and Bellman-Ford (Pure Python)</td><td class="num">19</td></tr>
+<tr><td class="col-id">Figure 7.3</td><td>Hospital Composite Score Curves Showing Optimal Diversion Thresholds Under Varying λ</td><td class="num">20</td></tr>
+<tr><td class="col-id">Figure 7.4</td><td>Tab 1 (Learn): Dijkstra&#x27;s Algorithm Finalized Trace on 5-Node Toy Graph (Step 13/13, Optimal 130.0 s)</td><td class="num">21</td></tr>
+<tr><td class="col-id">Figure 7.5</td><td>Tab 1 (Learn): Bellman-Ford Pass 5 Verification Trace on 5-Node Toy Graph (130.0 s Confirmed)</td><td class="num">21</td></tr>
+<tr><td class="col-id">Figure 7.6</td><td>Tab 2 (City Dispatch): Trauma Mission at λ=1.0 Routing AMB_06 -&gt; HOSP_2 (279.0 s; Dijkstra 97 vs A* 16 Expansions)</td><td class="num">22</td></tr>
+<tr><td class="col-id">Figure 7.7</td><td>Tab 2 (City Dispatch): Neurology Diversion at λ=4.0 to SCTIMST (383.4 s; Dijkstra 182 vs A* 59 Expansions)</td><td class="num">22</td></tr>
+<tr><td class="col-id">Figure 7.8</td><td>Tab 3 (Benchmark): Live Chart.js Search-Space &amp; Latency Plots Showing 100% Equality &amp; 2.01x Node Reduction</td><td class="num">23</td></tr>
+<tr><td class="col-id">Figure 7.9</td><td>Tab 4 (Negative Weights): Scenario A Signal-Preemption Credit — Dijkstra Suboptimal (13.0 s) vs Bellman-Ford Optimal (11.0 s)</td><td class="num">23</td></tr>
+<tr><td class="col-id">Figure 7.10</td><td>Tab 4 (Negative Weights): Scenario B Unbounded Loop — Bellman-Ford Pass V Traps Cycle (-∞)</td><td class="num">24</td></tr>
+  </tbody>
+</table>
+
+<!-- LIST OF TABLES -->
+<div class="page-start"></div>
+<span class="marker-anchor">@@FM_MARK:LIST OF TABLES@@</span>
+<h1 class="chapter-title">LIST OF TABLES</h1>
+<table class="tpl-list-table">
+  <thead>
+    <tr>
+      <th class="col-id">Table Number</th>
+      <th>Table Name</th>
+      <th class="num">Page Number</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td class="col-id">Table 1.1</td><td>Structural Comparison between Naive Routing and the Proposed Graph Dispatch System</td><td class="num">2</td></tr>
+<tr><td class="col-id">Table 3.1</td><td>Verified Software Stack and Runtime Versions Used in Development &amp; Verification</td><td class="num">7</td></tr>
+<tr><td class="col-id">Table 3.2</td><td>Minimum and Recommended Hardware Environment for Execution and Visual Replay</td><td class="num">7</td></tr>
+<tr><td class="col-id">Table 4.1</td><td>Theoretical Asymptotic Complexity, Heuristic Constraints, and Empirical Trade-offs</td><td class="num">12</td></tr>
+<tr><td class="col-id">Table 5.1</td><td>OSM Road-Class Free-Flow Speed Profiles Defined in graph/city_graph.py</td><td class="num">13</td></tr>
+<tr><td class="col-id">Table 5.2</td><td>Seeded Synthetic Receiving Hospitals Dataset (seed=42, Node-Attached Attributes)</td><td class="num">13</td></tr>
+<tr><td class="col-id">Table 5.3</td><td>Seeded Synthetic Ambulance Fleet Positions (seed=42, Snapped to SCC Vertices)</td><td class="num">13</td></tr>
+<tr><td class="col-id">Table 5.4</td><td>Core JSON &amp; Dataclass Field Schema Across Persistence, Solvers, and Benchmarking</td><td class="num">14</td></tr>
+<tr><td class="col-id">Table 6.1</td><td>Complete FastAPI REST API Endpoint Contract Implemented in app.py</td><td class="num">15</td></tr>
+<tr><td class="col-id">Table 7.1</td><td>Automated Verification Test Matrix in tests/test_algorithms.py</td><td class="num">17</td></tr>
+<tr><td class="col-id">Table 7.2</td><td>Aggregated Pure-Python Benchmark Metrics (N=300 Queries; Bellman-Ford N=25)</td><td class="num">18</td></tr>
+<tr><td class="col-id">Table 7.3</td><td>Measured Hospital Diversion Across λ at Demo Incident (Node #137)</td><td class="num">20</td></tr>
+  </tbody>
+</table>
+
+<!-- LIST OF ABBREVIATIONS -->
+<div class="page-start"></div>
+<span class="marker-anchor">@@FM_MARK:LIST OF ABBREVIATIONS@@</span>
+<h1 class="chapter-title">LIST OF ABBREVIATIONS</h1>
+<table class="tpl-list-table">
+  <thead>
+    <tr>
+      <th style="width:115pt;">Abbreviation</th>
+      <th>Expansion</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td style="width:115pt;font-weight:700;">AGA</td><td>Advanced Graph Algorithm</td></tr>
+<tr><td style="width:115pt;font-weight:700;">API</td><td>Application Programming Interface</td></tr>
+<tr><td style="width:115pt;font-weight:700;">BFS</td><td>Breadth-First Search</td></tr>
+<tr><td style="width:115pt;font-weight:700;">CORS</td><td>Cross-Origin Resource Sharing</td></tr>
+<tr><td style="width:115pt;font-weight:700;">CPU</td><td>Central Processing Unit</td></tr>
+<tr><td style="width:115pt;font-weight:700;">CSS</td><td>Cascading Style Sheets</td></tr>
+<tr><td style="width:115pt;font-weight:700;">DFD</td><td>Data Flow Diagram</td></tr>
+<tr><td style="width:115pt;font-weight:700;">DOM</td><td>Document Object Model</td></tr>
+<tr><td style="width:115pt;font-weight:700;">EMS</td><td>Emergency Medical Services</td></tr>
+<tr><td style="width:115pt;font-weight:700;">FIFO</td><td>First-In First-Out</td></tr>
+<tr><td style="width:115pt;font-weight:700;">GIS</td><td>Geographic Information System</td></tr>
+<tr><td style="width:115pt;font-weight:700;">GPS</td><td>Global Positioning System</td></tr>
+<tr><td style="width:115pt;font-weight:700;">HTML</td><td>HyperText Markup Language</td></tr>
+<tr><td style="width:115pt;font-weight:700;">HTTP</td><td>HyperText Transfer Protocol</td></tr>
+<tr><td style="width:115pt;font-weight:700;">IEEE</td><td>Institute of Electrical and Electronics Engineers</td></tr>
+<tr><td style="width:115pt;font-weight:700;">ITS</td><td>Intelligent Transportation System</td></tr>
+<tr><td style="width:115pt;font-weight:700;">JSON</td><td>JavaScript Object Notation</td></tr>
+<tr><td style="width:115pt;font-weight:700;">KTU</td><td>APJ Abdul Kalam Technological University</td></tr>
+<tr><td style="width:115pt;font-weight:700;">OSM</td><td>OpenStreetMap</td></tr>
+<tr><td style="width:115pt;font-weight:700;">PBL</td><td>Project-Based Learning</td></tr>
+<tr><td style="width:115pt;font-weight:700;">RAM</td><td>Random Access Memory</td></tr>
+<tr><td style="width:115pt;font-weight:700;">REST</td><td>Representational State Transfer</td></tr>
+<tr><td style="width:115pt;font-weight:700;">SCC</td><td>Strongly Connected Component</td></tr>
+<tr><td style="width:115pt;font-weight:700;">SSSP</td><td>Single-Source Shortest Path</td></tr>
+<tr><td style="width:115pt;font-weight:700;">SVG</td><td>Scalable Vector Graphics</td></tr>
+<tr><td style="width:115pt;font-weight:700;">UI</td><td>User Interface</td></tr>
+<tr><td style="width:115pt;font-weight:700;">UML</td><td>Unified Modeling Language</td></tr>
+  </tbody>
+</table>
+
+</body>
+</html>
