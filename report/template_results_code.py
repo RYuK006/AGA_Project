@@ -100,7 +100,7 @@ def build_ch7_results(
   </tbody>
 </table>
 
-<pre class="code-block">{html.escape(pytest_txt.strip())}</pre>
+<pre class="code-block keep-together">{html.escape(pytest_txt.strip())}</pre>
 
 {reg.add_section("7.2 Empirical 300-Query Performance Benchmark")}
 <p>
@@ -170,12 +170,13 @@ def build_ch7_results(
 {reg.add_figure("Figure 7.1", "Distribution of Nodes Expanded and Per-Query Search-Space Pruning Across N=300 Queries", fig_img("fig_benchmark_nodes.png", "Benchmark nodes expanded distribution", "98%"))}
 {reg.add_figure("Figure 7.2", "Wall-Clock Runtime Comparison Across Dijkstra, A*, and Bellman-Ford (Pure Python)", fig_img("fig_benchmark_runtime.png", "Benchmark runtime comparison", "98%"))}
 
-{reg.add_section("7.3 Multi-Criteria Sensitivity (&lambda;) & Hospital Diversion")}
+{reg.add_section("7.3 Multi-Criteria Sensitivity (\u03bb) & Hospital Diversion")}
 <p>
   Table 7.3 and Figure 7.3 document the measured hospital selection shift at demo incident (8.5015&deg;, 76.9520&deg; &rarr; snapped intersection <code>Node #{demo_node}</code>), dispatched by <code>Ambulance Unit 6</code> (<code>AMB_06</code>, 121.8 s). At &lambda; = 0.0, pure proximity selects <code>HOSP_5</code> (104.6 s) despite lacking trauma/neurology certification and holding 8/35 free beds. Raising &lambda; induces immediate clinically aligned diversion: for Trauma calls, <code>HOSP_2</code> (157.2 s, 12/40 beds, trauma-certified) overtakes <code>HOSP_5</code> starting at <strong>&lambda; &ge; 0.5</strong>; for Neurology calls, specialty-equipped <code>HOSP_3</code> (261.6 s) overtakes <code>HOSP_5</code> starting at <strong>&lambda; &ge; 1.5</strong>.
 </p>
 
-{reg.add_table_caption("Table 7.3", f"Measured Hospital Diversion Across λ at Demo Incident (Node #{demo_node})")}
+<div class="keep-together">
+{reg.add_table_caption("Table 7.3", f"Measured Hospital Diversion Across \u03bb at Demo Incident (Node #{demo_node})")}
 <table class="tpl-table" style="font-size:9.8pt;">
   <thead>
     <tr>
@@ -190,6 +191,7 @@ def build_ch7_results(
     {sens_rows_html}
   </tbody>
 </table>
+</div>
 
 {reg.add_figure("Figure 7.3", "Hospital Composite Score Curves Showing Optimal Diversion Thresholds Under Varying λ", fig_img("fig_lambda_sensitivity.png", "Lambda sensitivity crossover plots", "98%"))}
 
