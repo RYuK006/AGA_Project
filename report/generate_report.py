@@ -20,11 +20,16 @@ if ROOT_DIR not in sys.path:
     sys.path.insert(0, ROOT_DIR)
 
 from playwright.sync_api import sync_playwright
-from report.diagrams import (
-    svg_dispatch_architecture,
-    svg_graph_pipeline,
-    svg_negative_scenarios,
-    svg_toy_graph,
+from report.sections import (
+    build_ch1_problem,
+    build_ch2_graph_model,
+    build_ch3_algorithms,
+    build_ch4_dispatch,
+    build_ch5_architecture,
+    build_ch6_ui_walkthrough,
+    build_ch7_verification_benchmarks,
+    build_ch8_conclusion_refs,
+    build_cover_and_toc,
 )
 
 ASSETS_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "assets")
@@ -71,7 +76,8 @@ body {
 /* Cover Page */
 .cover-page {
   page-break-after: always;
-  min-height: 248mm;
+  min-height: 244mm;
+  max-height: 250mm;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -412,3 +418,84 @@ pre.code-block {
   font-weight: 700;
 }
 """
+
+
+def build_html_document() -> str:
+    """Assemble full A4 HTML document from verified report assets and sections."""
+    bench = load_json("report_benchmark_data.json")
+    lambda_data = load_json("lambda_sensitivity.json")
+    dispatch_snaps = load_json("dispatch_snapshots.json")
+    pytest_txt = load_text("pytest_output.txt")
+
+    sections_html = "\n".join([
+        build_cover_and_toc(bench, lambda_data),
+        build_ch1_problem(),
+        build_ch2_graph_model(lambda_data),
+        build_ch3_algorithms(),
+        build_ch4_dispatch(lambda_data),
+        build_ch5_architecture(),
+        build_ch6_ui_walkthrough(ASSETS_DIR, dispatch_snaps),
+        build_ch7_verification_benchmarks(ASSETS_DIR, pytest_txt, bench),
+        build_ch8_conclusion_refs(),
+    ])
+
+    return f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <title>Emergency Ambulance Routing System — Project Report</title>
+  <style>{REPORT_CSS}</style>
+</head>
+<body>
+{sections_html}
+</body>
+</html>
+"""
+
+
+def compile_pdf():
+    """Compile HTML report to ISO A4 PDF using Playwright headless Chromium."""
+    print("[INFO] Assembling HTML report...")
+    html_doc = build_html_document()
+    with open(HTML_OUT, "w", encoding="utf-8") as f:
+        f.write(html_doc)
+    print(f"[INFO] Wrote {HTML_OUT}")
+
+    header_tpl = (
+        '<div style="width:100%;font-family:Segoe UI,Arial,sans-serif;font-size:7.5pt;'
+        'color:#64748B;padding:0 17mm;display:flex;justify-content:space-between;'
+        'border-bottom:0.5pt solid #E2E8F0;padding-bottom:3px;">'
+        '<span>Emergency Ambulance Routing System</span>'
+        '<span>KTU B.Tech S5 • Advanced Graph Algorithms</span>'
+        '</div>'
+    )
+    footer_tpl = (
+        '<div style="width:100%;font-family:Segoe UI,Arial,sans-serif;font-size:7.5pt;'
+        'color:#64748B;padding:0 17mm;display:flex;justify-content:space-between;'
+        'border-top:0.5pt solid #E2E8F0;padding-top:3px;">'
+        '<span>Dr. Remya R • PRC24CA001, 020, 039, 049, 055</span>'
+        '<span>Page <span class="pageNumber"></span> of <span class="totalPages"></span></span>'
+        '</div>'
+    )
+
+    print(f"[INFO] Rendering ISO A4 PDF to {OUTPUT_PDF} ...")
+    with sync_playwright() as p:
+        browser = p.chromium.launch(headless=True)
+        page = browser.new_page()
+        page.goto(f"file:///{HTML_OUT.replace(os.sep, '/')}", wait_until="load")
+        page.pdf(
+            path=OUTPUT_PDF,
+            format="A4",
+            prefer_css_page_size=True,
+            print_background=True,
+            display_header_footer=True,
+            header_template=header_tpl,
+            footer_template=footer_tpl,
+            margin={"top": "22mm", "bottom": "20mm", "left": "17mm", "right": "17mm"},
+        )
+        browser.close()
+    print(f"[SUCCESS] Generated A4 PDF: {OUTPUT_PDF}")
+
+
+if __name__ == "__main__":
+    compile_pdf()
